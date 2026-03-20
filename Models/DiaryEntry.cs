@@ -7,6 +7,7 @@ public class DiaryEntry
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public DateTime Date { get; set; }
+    public string Title { get; set; } = string.Empty;
     public string Notes { get; set; } = string.Empty;
     public List<CaughtFish> CaughtFish { get; set; } = [];
     public DateTime CreatedAt { get; set; } = DateTime.Now;

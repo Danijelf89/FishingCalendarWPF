@@ -39,6 +39,9 @@ public partial class DiaryViewModel : ObservableObject
     private DateTime _editorDate = DateTime.Today;
 
     [ObservableProperty]
+    private string _editorTitle = string.Empty;
+
+    [ObservableProperty]
     private string _editorNotes = string.Empty;
 
     [ObservableProperty]
@@ -120,6 +123,7 @@ public partial class DiaryViewModel : ObservableObject
         _editingEntryId = null;
         IsEditMode = false;
         EditorDate = DateTime.Today;
+        EditorTitle = string.Empty;
         EditorNotes = string.Empty;
         EditorCaughtFish.Clear();
         SelectedFishType = null;
@@ -135,6 +139,7 @@ public partial class DiaryViewModel : ObservableObject
         _editingEntryId = null;
         IsEditMode = false;
         EditorDate = date;
+        EditorTitle = string.Empty;
         EditorNotes = string.Empty;
         EditorCaughtFish.Clear();
         SelectedFishType = null;
@@ -155,6 +160,7 @@ public partial class DiaryViewModel : ObservableObject
         _editingEntryId = entry.Id;
         IsEditMode = true;
         EditorDate = entry.Date;
+        EditorTitle = entry.Title;
         EditorNotes = entry.Notes;
         EditorCaughtFish.Clear();
         foreach (var fish in entry.CaughtFish)
@@ -216,10 +222,17 @@ public partial class DiaryViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveEntryAsync()
     {
+        // Validate required title
+        if (string.IsNullOrWhiteSpace(EditorTitle))
+        {
+            return;
+        }
+
         var entry = new DiaryEntry
         {
             Id = _editingEntryId ?? Guid.NewGuid(),
             Date = EditorDate,
+            Title = EditorTitle.Trim(),
             Notes = EditorNotes,
             CaughtFish = EditorCaughtFish.Select(f => f.ToModel()).ToList()
         };
@@ -264,6 +277,7 @@ public partial class DiaryEntryViewModel : ObservableObject
 {
     public DateTime Date { get; }
     public string DateDisplay { get; }
+    public string Title { get; }
     public string Notes { get; }
     public string NotesPreview { get; }
     public int FishCount { get; }
@@ -273,6 +287,7 @@ public partial class DiaryEntryViewModel : ObservableObject
     {
         Date = entry.Date;
         DateDisplay = entry.Date.ToString("dd. MMMM yyyy.", new System.Globalization.CultureInfo("sr-Latn-RS"));
+        Title = entry.Title;
         Notes = entry.Notes;
         NotesPreview = entry.Notes.Length > 100 ? entry.Notes[..100] + "..." : entry.Notes;
         FishCount = entry.CaughtFish.Count;

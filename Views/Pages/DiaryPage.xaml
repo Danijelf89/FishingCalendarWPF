@@ -95,11 +95,16 @@
 
                                     <StackPanel Grid.Column="0">
                                         <TextBlock
-                                            Text="{Binding DateDisplay}"
+                                            Text="{Binding Title}"
                                             FontSize="16"
                                             FontWeight="SemiBold" />
                                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                            <ui:SymbolIcon Symbol="Fish24" Margin="0,0,6,0" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                                            <ui:SymbolIcon Symbol="Calendar24" Margin="0,0,6,0" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock
+                                                Text="{Binding DateDisplay}"
+                                                Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                                Margin="0,0,16,0" />
+                                            <ui:SymbolIcon Symbol="Water24" Margin="0,0,6,0" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
                                             <TextBlock
                                                 Text="{Binding FishSummary}"
                                                 Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
@@ -133,27 +138,6 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-
-                <!-- Empty state -->
-                <StackPanel
-                    Grid.Row="1"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Visibility="{Binding Entries.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                    <ui:SymbolIcon Symbol="Notebook24" FontSize="48" Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}" />
-                    <TextBlock
-                        Text="Nema zapisa za ovu godinu"
-                        FontSize="16"
-                        Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
-                        HorizontalAlignment="Center"
-                        Margin="0,12,0,0" />
-                    <ui:Button
-                        Content="Dodaj prvi zapis"
-                        Command="{Binding OpenNewEntryCommand}"
-                        Appearance="Primary"
-                        HorizontalAlignment="Center"
-                        Margin="0,16,0,0" />
-                </StackPanel>
 
                 <!-- Footer -->
                 <Border
@@ -229,6 +213,16 @@
                     <!-- Editor content -->
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="500">
                         <StackPanel>
+                            <!-- Title (required) -->
+                            <TextBlock Margin="0,0,0,4">
+                                <Run Text="Naslov" FontWeight="SemiBold" />
+                                <Run Text="*" Foreground="Red" />
+                            </TextBlock>
+                            <ui:TextBox
+                                Text="{Binding EditorTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="Unesite naslov zapisa..."
+                                Margin="0,0,0,16" />
+
                             <!-- Date -->
                             <TextBlock Text="Datum" FontWeight="SemiBold" Margin="0,0,0,4" />
                             <DatePicker

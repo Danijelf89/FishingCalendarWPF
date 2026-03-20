@@ -69,6 +69,9 @@ public partial class MainViewModel : ObservableObject
     private DateTime _diaryDate = DateTime.Today;
 
     [ObservableProperty]
+    private string _diaryTitle = string.Empty;
+
+    [ObservableProperty]
     private string _diaryNotes = string.Empty;
 
     [ObservableProperty]
@@ -269,6 +272,7 @@ public partial class MainViewModel : ObservableObject
             _editingDiaryId = existingEntry.Id;
             IsDiaryEditMode = true;
             DiaryDate = existingEntry.Date;
+            DiaryTitle = existingEntry.Title;
             DiaryNotes = existingEntry.Notes;
             DiaryCaughtFish.Clear();
             foreach (var fish in existingEntry.CaughtFish)
@@ -282,6 +286,7 @@ public partial class MainViewModel : ObservableObject
             _editingDiaryId = null;
             IsDiaryEditMode = false;
             DiaryDate = day.Date;
+            DiaryTitle = string.Empty;
             DiaryNotes = string.Empty;
             DiaryCaughtFish.Clear();
         }
@@ -330,10 +335,17 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveDiaryEntryAsync()
     {
+        // Validate required title
+        if (string.IsNullOrWhiteSpace(DiaryTitle))
+        {
+            return;
+        }
+
         var entry = new DiaryEntry
         {
             Id = _editingDiaryId ?? Guid.NewGuid(),
             Date = DiaryDate,
+            Title = DiaryTitle.Trim(),
             Notes = DiaryNotes,
             CaughtFish = DiaryCaughtFish.Select(f => f.ToModel()).ToList()
         };

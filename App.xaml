@@ -1,0 +1,31 @@
+<Application
+  x:Class="FishingCalendar.App"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:converters="clr-namespace:FishingCalendar.Converters"
+  DispatcherUnhandledException="OnDispatcherUnhandledException"
+  Exit="OnExit"
+  Startup="OnStartup">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ui:ThemesDictionary Theme="Dark" />
+        <ui:ControlsDictionary />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- Global Converters -->
+      <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+      <converters:InverseBoolConverter x:Key="InverseBool" />
+      <converters:FishToBrushConverter x:Key="FishToBrush" />
+      <converters:FavoriteFishToBrushConverter x:Key="FavoriteFishToBrush" />
+      <converters:CurrentMonthToOpacityConverter x:Key="CurrentMonthToOpacity" />
+      <converters:TodayToBorderThicknessConverter x:Key="TodayToBorderThickness" />
+      <converters:BoolToFontWeightConverter x:Key="BoolToFontWeight" />
+      <converters:TimeSpanToStringConverter x:Key="TimeSpanToString" />
+      <converters:ClosedSeasonToBrushConverter x:Key="ClosedSeasonToBrush" />
+      <converters:FishingStatusToBrushConverter x:Key="FishingStatusToBrush" />
+      <converters:CountToVisibilityConverter x:Key="CountToVisibility" />
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

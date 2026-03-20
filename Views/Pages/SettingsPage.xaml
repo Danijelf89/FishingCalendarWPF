@@ -1,0 +1,239 @@
+<Page
+    x:Class="FishingCalendar.Views.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:FishingCalendar.ViewModels"
+    xmlns:converters="clr-namespace:FishingCalendar.Converters"
+    mc:Ignorable="d"
+    d:DataContext="{d:DesignInstance vm:SettingsViewModel}"
+    Title="Podešavanja">
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+    </Page.Resources>
+
+    <ui:DynamicScrollViewer
+        VerticalScrollBarVisibility="Auto"
+        HorizontalScrollBarVisibility="Disabled"
+        IsScrollingHorizontally="False">
+        <StackPanel Margin="24" MaxWidth="600">
+            <TextBlock
+                Text="Podešavanja"
+                FontSize="28"
+                FontWeight="SemiBold"
+                Margin="0,0,0,24" />
+
+            <!-- Loading indicator -->
+            <ui:ProgressRing
+                IsIndeterminate="True"
+                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}"
+                HorizontalAlignment="Center"
+                Margin="0,20" />
+
+            <!-- Theme Section -->
+            <ui:CardExpander
+                Header="Izgled"
+                Icon="{ui:SymbolIcon PaintBrush24}"
+                IsExpanded="True"
+                Margin="0,0,0,12">
+                <StackPanel Margin="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Tamna tema" FontWeight="SemiBold" />
+                            <TextBlock
+                                Text="Prebacite između tamne i svetle teme"
+                                Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                FontSize="12" />
+                        </StackPanel>
+
+                        <ui:ToggleSwitch
+                            Grid.Column="1"
+                            IsChecked="{Binding IsDarkTheme, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </ui:CardExpander>
+
+            <!-- Notifications Section -->
+            <ui:CardExpander
+                Header="Obaveštenja"
+                Icon="{ui:SymbolIcon Alert24}"
+                IsExpanded="True"
+                Margin="0,0,0,12">
+                <StackPanel Margin="8">
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Omogući obaveštenja" FontWeight="SemiBold" />
+                            <TextBlock
+                                Text="Dobijajte obaveštenja kada su vaše omiljene ribe dostupne"
+                                Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                FontSize="12" />
+                        </StackPanel>
+
+                        <ui:ToggleSwitch
+                            Grid.Column="1"
+                            IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8" IsEnabled="{Binding NotificationsEnabled}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Vreme obaveštenja" FontWeight="SemiBold" />
+                            <TextBlock
+                                Text="Izaberite tačno vreme za dnevno obaveštenje"
+                                Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                FontSize="12" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <!-- Hour picker -->
+                            <ComboBox
+                                Width="65"
+                                SelectedIndex="{Binding NotificationHour, Mode=TwoWay}"
+                                Margin="0,0,4,0">
+                                <ComboBoxItem Content="00" />
+                                <ComboBoxItem Content="01" />
+                                <ComboBoxItem Content="02" />
+                                <ComboBoxItem Content="03" />
+                                <ComboBoxItem Content="04" />
+                                <ComboBoxItem Content="05" />
+                                <ComboBoxItem Content="06" />
+                                <ComboBoxItem Content="07" />
+                                <ComboBoxItem Content="08" />
+                                <ComboBoxItem Content="09" />
+                                <ComboBoxItem Content="10" />
+                                <ComboBoxItem Content="11" />
+                                <ComboBoxItem Content="12" />
+                                <ComboBoxItem Content="13" />
+                                <ComboBoxItem Content="14" />
+                                <ComboBoxItem Content="15" />
+                                <ComboBoxItem Content="16" />
+                                <ComboBoxItem Content="17" />
+                                <ComboBoxItem Content="18" />
+                                <ComboBoxItem Content="19" />
+                                <ComboBoxItem Content="20" />
+                                <ComboBoxItem Content="21" />
+                                <ComboBoxItem Content="22" />
+                                <ComboBoxItem Content="23" />
+                            </ComboBox>
+
+                            <TextBlock Text=":" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Margin="2,0" />
+
+                            <!-- Minute picker -->
+                            <ComboBox
+                                Width="65"
+                                SelectedIndex="{Binding NotificationMinuteIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="00" />
+                                <ComboBoxItem Content="05" />
+                                <ComboBoxItem Content="10" />
+                                <ComboBoxItem Content="15" />
+                                <ComboBoxItem Content="20" />
+                                <ComboBoxItem Content="25" />
+                                <ComboBoxItem Content="30" />
+                                <ComboBoxItem Content="35" />
+                                <ComboBoxItem Content="40" />
+                                <ComboBoxItem Content="45" />
+                                <ComboBoxItem Content="50" />
+                                <ComboBoxItem Content="55" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border
+                        Background="{ui:ThemeResource SystemFillColorCautionBackgroundBrush}"
+                        CornerRadius="4"
+                        Padding="12"
+                        Margin="0,8,0,0"
+                        Visibility="{Binding NotificationsEnabled, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Info24" Margin="0,0,8,0" />
+                            <TextBlock Text="Obaveštenje će vas podsećati na sutrašnji ribolov." FontSize="12" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ui:CardExpander>
+
+            <!-- Fish Selection Section -->
+            <ui:CardExpander
+                Header="Omiljene ribe"
+                Icon="{ui:SymbolIcon Star24}"
+                IsExpanded="True"
+                Margin="0,0,0,12">
+                <StackPanel Margin="8">
+                    <TextBlock
+                        Text="Izaberite ribe koje želite da pratite. Dobićete obaveštenje kada su dostupne."
+                        Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap"
+                        Margin="0,0,0,16" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <ui:Button
+                            Content="Izaberi sve"
+                            Command="{Binding SelectAllFishCommand}"
+                            Appearance="Secondary"
+                            Margin="0,0,8,0" />
+                        <ui:Button
+                            Content="Poništi izbor"
+                            Command="{Binding ClearAllFishCommand}"
+                            Appearance="Secondary" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding AvailableFish}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ui:Card Margin="0,0,8,8" Padding="8,4">
+                                    <CheckBox
+                                        Content="{Binding Name}"
+                                        IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </ui:Card>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock
+                        Text="Nema dostupnih vrsta riba. Učitajte podatke sa stranice Kalendar."
+                        Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                        Visibility="{Binding AvailableFish.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                        Margin="0,8,0,0" />
+                </StackPanel>
+            </ui:CardExpander>
+
+            <!-- About Section -->
+            <ui:Card Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="O aplikaciji" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock
+                        Text="Ribolovni kalendar vam pomaže da planirate ribolovne izlete praćenjem najboljih dana za ulov određenih vrsta riba u Srbiji."
+                        TextWrapping="Wrap"
+                        Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock
+                        Text="Verzija 1.0.0"
+                        Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"
+                        FontSize="12"
+                        Margin="0,8,0,0" />
+                </StackPanel>
+            </ui:Card>
+        </StackPanel>
+    </ui:DynamicScrollViewer>
+</Page>

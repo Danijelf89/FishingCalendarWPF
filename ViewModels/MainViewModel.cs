@@ -1,0 +1,441 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using FishingCalendar.Models;
+using FishingCalendar.Services.Interfaces;
+using Microsoft.Extensions.Logging;
+
+namespace FishingCalendar.ViewModels;
+
+/// <summary>
+/// Filter opcije za prikaz riba u kalendaru.
+/// </summary>
+public enum FishFilterOption
+{
+    ShowAll,           // Prikaži sve
+    AllowedOnly,       // Samo ribe koje se love (nisu u lovostaju)
+    ClosedSeasonOnly   // Samo ribe u lovostaju
+}
+
+/// <summary>
+/// Glavni ViewModel za stranicu kalendara.
+/// </summary>
+public partial class MainViewModel : ObservableObject
+{
+    private readonly ILogger<MainViewModel> _logger;
+    private readonly IDataService _dataService;
+    private readonly ISettingsService _settingsService;
+    private readonly IFishSpeciesService _fishSpeciesService;
+    private readonly IDiaryService _diaryService;
+
+    private static readonly CultureInfo SerbianCulture = new("sr-Latn-RS");
+
+    [ObservableProperty]
+    private DateTime _currentMonth = DateTime.Today;
+
+    [ObservableProperty]
+    private string _monthYearDisplay = string.Empty;
+
+    [ObservableProperty]
+    private ObservableCollection<CalendarDayViewModel> _days = [];
+
+    [ObservableProperty]
+    private CalendarDayViewModel? _selectedDay;
+
+    [ObservableProperty]
+    private bool _isLoading;
+
+    [ObservableProperty]
+    private bool _isDayDialogOpen;
+
+    [ObservableProperty]
+    private FishFilterOption _selectedFilter = FishFilterOption.ShowAll;
+
+    [ObservableProperty]
+    private int _selectedFilterIndex = 0;
+
+    [ObservableProperty]
+    private int _dialogFilterIndex = 0;
+
+    [ObservableProperty]
+    private ObservableCollection<FishDayItem> _filteredDialogFish = [];
+
+    // Diary editor fields
+    [ObservableProperty]
+    private bool _isDiaryEditorOpen;
+
+    [ObservableProperty]
+    private DateTime _diaryDate = DateTime.Today;
+
+    [ObservableProperty]
+    private string _diaryNotes = string.Empty;
+
+    [ObservableProperty]
+    private ObservableCollection<CaughtFishEditorItem> _diaryCaughtFish = [];
+
+    [ObservableProperty]
+    private ObservableCollection<string> _availableFishTypes = [];
+
+    [ObservableProperty]
+    private string? _selectedFishType;
+
+    [ObservableProperty]
+    private string _fishQuantity = string.Empty;
+
+    [ObservableProperty]
+    private string _fishWeight = string.Empty;
+
+    [ObservableProperty]
+    private bool _useQuantity = true;
+
+    [ObservableProperty]
+    private bool _isDiaryEditMode;
+
+    private Guid? _editingDiaryId;
+
+    public MainViewModel(
+        ILogger<MainViewModel> logger,
+        IDataService dataService,
+        ISettingsService settingsService,
+        IFishSpeciesService fishSpeciesService,
+        IDiaryService diaryService)
+    {
+        _logger = logger;
+        _dataService = dataService;
+        _settingsService = settingsService;
+        _fishSpeciesService = fishSpeciesService;
+        _diaryService = diaryService;
+
+        UpdateMonthDisplay();
+    }
+
+    partial void OnCurrentMonthChanged(DateTime value)
+    {
+        UpdateMonthDisplay();
+    }
+
+    partial void OnSelectedFilterIndexChanged(int value)
+    {
+        SelectedFilter = (FishFilterOption)value;
+        BuildCalendarDays();
+    }
+
+    partial void OnDialogFilterIndexChanged(int value)
+    {
+        UpdateFilteredDialogFish();
+    }
+
+    partial void OnSelectedDayChanged(CalendarDayViewModel? value)
+    {
+        DialogFilterIndex = 0;
+        UpdateFilteredDialogFish();
+    }
+
+    private void UpdateFilteredDialogFish()
+    {
+        FilteredDialogFish.Clear();
+
+        if (SelectedDay == null) return;
+
+        var items = DialogFilterIndex switch
+        {
+            1 => SelectedDay.FishItems.Where(f => f.Status == FishingStatus.Allowed),
+            2 => SelectedDay.FishItems.Where(f => f.Status == FishingStatus.ClosedSeason),
+            _ => SelectedDay.FishItems
+        };
+
+        foreach (var item in items)
+        {
+            FilteredDialogFish.Add(item);
+        }
+    }
+
+    private void UpdateMonthDisplay()
+    {
+        var monthName = CurrentMonth.ToString("MMMM yyyy", SerbianCulture);
+        // Capitalize first letter
+        MonthYearDisplay = char.ToUpper(monthName[0]) + monthName[1..];
+    }
+
+    [RelayCommand]
+    private async Task LoadCalendarAsync()
+    {
+        if (IsLoading) return;
+
+        IsLoading = true;
+        try
+        {
+            _logger.LogInformation("Loading calendar for {Month}", CurrentMonth.ToString("MMMM yyyy"));
+
+            await _dataService.LoadDataAsync();
+            await _settingsService.LoadSettingsAsync();
+            await _diaryService.LoadEntriesAsync();
+
+            // Load fish types for diary editor
+            AvailableFishTypes.Clear();
+            foreach (var species in _fishSpeciesService.GetAllSpecies().Where(s => !s.IsProtected))
+            {
+                AvailableFishTypes.Add(species.Name);
+            }
+
+            BuildCalendarDays();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load calendar");
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void NavigateMonth(object? offsetParam)
+    {
+        var offset = offsetParam switch
+        {
+            int i => i,
+            string s when int.TryParse(s, out var parsed) => parsed,
+            _ => 0
+        };
+        CurrentMonth = CurrentMonth.AddMonths(offset);
+        BuildCalendarDays();
+    }
+
+    [RelayCommand]
+    private void GoToToday()
+    {
+        CurrentMonth = DateTime.Today;
+        BuildCalendarDays();
+    }
+
+    [RelayCommand]
+    private async Task RefreshDataAsync()
+    {
+        if (IsLoading) return;
+
+        IsLoading = true;
+        try
+        {
+            await _dataService.LoadDataAsync();
+            await _diaryService.LoadEntriesAsync();
+            BuildCalendarDays();
+            _logger.LogInformation("Calendar refreshed");
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectDay(CalendarDayViewModel? day)
+    {
+        if (day == null || !day.HasFish) return;
+
+        SelectedDay = day;
+        IsDayDialogOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseDayDialog()
+    {
+        IsDayDialogOpen = false;
+        SelectedDay = null;
+    }
+
+    [RelayCommand]
+    private void SetDialogFilter(object? param)
+    {
+        if (param is string s && int.TryParse(s, out var index))
+        {
+            DialogFilterIndex = index;
+        }
+    }
+
+    // Diary commands
+    [RelayCommand]
+    private void OpenDiaryEditor(CalendarDayViewModel? day)
+    {
+        if (day == null) return;
+
+        var existingEntry = _diaryService.GetEntryForDate(day.Date);
+
+        if (existingEntry != null)
+        {
+            // Edit existing
+            _editingDiaryId = existingEntry.Id;
+            IsDiaryEditMode = true;
+            DiaryDate = existingEntry.Date;
+            DiaryNotes = existingEntry.Notes;
+            DiaryCaughtFish.Clear();
+            foreach (var fish in existingEntry.CaughtFish)
+            {
+                DiaryCaughtFish.Add(new CaughtFishEditorItem(fish));
+            }
+        }
+        else
+        {
+            // New entry
+            _editingDiaryId = null;
+            IsDiaryEditMode = false;
+            DiaryDate = day.Date;
+            DiaryNotes = string.Empty;
+            DiaryCaughtFish.Clear();
+        }
+
+        SelectedFishType = null;
+        FishQuantity = string.Empty;
+        FishWeight = string.Empty;
+        UseQuantity = true;
+        IsDiaryEditorOpen = true;
+    }
+
+    [RelayCommand]
+    private void AddFishToDiary()
+    {
+        if (string.IsNullOrWhiteSpace(SelectedFishType)) return;
+
+        var caught = new CaughtFish { FishName = SelectedFishType };
+
+        if (UseQuantity && int.TryParse(FishQuantity, out var qty))
+        {
+            caught.Quantity = qty;
+        }
+        else if (!UseQuantity && double.TryParse(FishWeight.Replace(',', '.'),
+            System.Globalization.NumberStyles.Any,
+            System.Globalization.CultureInfo.InvariantCulture, out var weight))
+        {
+            caught.WeightKg = weight;
+        }
+
+        DiaryCaughtFish.Add(new CaughtFishEditorItem(caught));
+
+        SelectedFishType = null;
+        FishQuantity = string.Empty;
+        FishWeight = string.Empty;
+    }
+
+    [RelayCommand]
+    private void RemoveFishFromDiary(CaughtFishEditorItem? fish)
+    {
+        if (fish != null)
+        {
+            DiaryCaughtFish.Remove(fish);
+        }
+    }
+
+    [RelayCommand]
+    private async Task SaveDiaryEntryAsync()
+    {
+        var entry = new DiaryEntry
+        {
+            Id = _editingDiaryId ?? Guid.NewGuid(),
+            Date = DiaryDate,
+            Notes = DiaryNotes,
+            CaughtFish = DiaryCaughtFish.Select(f => f.ToModel()).ToList()
+        };
+
+        if (IsDiaryEditMode && _editingDiaryId.HasValue)
+        {
+            await _diaryService.UpdateEntryAsync(entry);
+        }
+        else
+        {
+            await _diaryService.AddEntryAsync(entry);
+        }
+
+        IsDiaryEditorOpen = false;
+        BuildCalendarDays(); // Refresh to show diary indicator
+    }
+
+    [RelayCommand]
+    private void CancelDiaryEditor()
+    {
+        IsDiaryEditorOpen = false;
+    }
+
+    private void BuildCalendarDays()
+    {
+        Days.Clear();
+
+        var firstOfMonth = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
+
+        // Izračunaj početni dan (Nedelja = 0)
+        var startDayOfWeek = (int)firstOfMonth.DayOfWeek;
+        var startDate = firstOfMonth.AddDays(-startDayOfWeek);
+
+        // Uvek prikaži 6 nedelja (42 dana) za konzistentan grid
+        var favorites = _settingsService.Settings.SelectedFish;
+
+        // Dobij sve lovljive vrste riba (ne zaštićene)
+        var allSpecies = _fishSpeciesService.GetAllSpecies()
+            .Where(s => !s.IsProtected)
+            .ToList();
+
+        for (int i = 0; i < 42; i++)
+        {
+            var date = startDate.AddDays(i);
+
+            // Kreiraj FishDayItem za svaku ribu sa statusom
+            var fishItems = allSpecies.Select(species => new FishDayItem
+            {
+                Name = species.Name,
+                Status = _fishSpeciesService.GetFishingStatus(species.Name, date)
+            }).ToList();
+
+            // Primeni filter
+            fishItems = SelectedFilter switch
+            {
+                FishFilterOption.AllowedOnly => fishItems.Where(f => f.Status == FishingStatus.Allowed).ToList(),
+                FishFilterOption.ClosedSeasonOnly => fishItems.Where(f => f.Status == FishingStatus.ClosedSeason).ToList(),
+                _ => fishItems
+            };
+
+            // Check for diary entry
+            var hasDiaryEntry = _diaryService.HasEntryForDate(date);
+
+            var dayVm = new CalendarDayViewModel(date, fishItems, favorites, CurrentMonth, hasDiaryEntry);
+            Days.Add(dayVm);
+        }
+
+        _logger.LogDebug("Built calendar with {Count} days, filter: {Filter}", Days.Count, SelectedFilter);
+    }
+}
+
+/// <summary>
+/// Predstavlja ulovljenu ribu u editoru.
+/// </summary>
+public partial class CaughtFishEditorItem : ObservableObject
+{
+    [ObservableProperty]
+    private string _fishName;
+
+    [ObservableProperty]
+    private int? _quantity;
+
+    [ObservableProperty]
+    private double? _weightKg;
+
+    public string DisplayQuantity => Quantity.HasValue
+        ? $"{Quantity} kom"
+        : WeightKg.HasValue
+            ? $"{WeightKg:F2} kg"
+            : "-";
+
+    public CaughtFishEditorItem(CaughtFish model)
+    {
+        _fishName = model.FishName;
+        _quantity = model.Quantity;
+        _weightKg = model.WeightKg;
+    }
+
+    public CaughtFish ToModel() => new()
+    {
+        FishName = FishName,
+        Quantity = Quantity,
+        WeightKg = WeightKg
+    };
+}

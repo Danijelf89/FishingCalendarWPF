@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:wpfui.lepo.co)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet run)",
+      "Bash(dotnet clean:*)",
+      "Bash(if exist \"%LocalAppData%\\\\FishingCalendar\\\\fishingdata.json\" del \"%LocalAppData%\\\\FishingCalendar\\\\fishingdata.json\")",
+      "Bash(cmd /c \"del \"\"%LocalAppData%\\\\FishingCalendar\\\\fishingdata.json\"\" 2>nul && echo Deleted cached data || echo No cached data or already deleted\")",
+      "Bash(cmd /c \"dir \"\"%LocalAppData%\\\\FishingCalendar\"\" 2>&1\")",
+      "Bash(start \"\" \"bin\\\\Debug\\\\net10.0-windows10.0.19041.0\\\\FishingCalendar.exe\")"
+    ]
+  }
+}

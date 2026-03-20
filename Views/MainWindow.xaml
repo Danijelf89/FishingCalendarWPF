@@ -1,0 +1,74 @@
+<ui:FluentWindow
+    x:Class="FishingCalendar.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:pages="clr-namespace:FishingCalendar.Views.Pages"
+    mc:Ignorable="d"
+    Title="Ribolovni Kalendar"
+    Width="1200"
+    Height="800"
+    MinWidth="900"
+    MinHeight="650"
+    WindowStartupLocation="CenterScreen"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Title Bar -->
+        <ui:TitleBar
+            Grid.Row="0"
+            Title="Ribolovni Kalendar"
+            Icon="/Assets/wpfui-icon-256.png" />
+
+        <!-- Navigation -->
+        <ui:NavigationView
+            x:Name="RootNavigation"
+            Grid.Row="1"
+            PaneDisplayMode="Left"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleVisible="True"
+            OpenPaneLength="220">
+
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem
+                    Content="Kalendar"
+                    Icon="{ui:SymbolIcon CalendarLtr24}"
+                    TargetPageType="{x:Type pages:CalendarPage}" />
+                <ui:NavigationViewItem
+                    Content="Dnevnik"
+                    Icon="{ui:SymbolIcon Notebook24}"
+                    TargetPageType="{x:Type pages:DiaryPage}" />
+                <ui:NavigationViewItem
+                    Content="Lovostaj"
+                    Icon="{ui:SymbolIcon Book24}"
+                    TargetPageType="{x:Type pages:LovostajPage}" />
+                <ui:NavigationViewItem
+                    Content="Podešavanja"
+                    Icon="{ui:SymbolIcon Settings24}"
+                    TargetPageType="{x:Type pages:SettingsPage}" />
+            </ui:NavigationView.MenuItems>
+
+            <ui:NavigationView.FooterMenuItems>
+                <ui:NavigationViewItem
+                    Content="O aplikaciji"
+                    Icon="{ui:SymbolIcon Info24}">
+                    <ui:NavigationViewItem.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Ribolovni Kalendar v1.0" IsEnabled="False" />
+                            <MenuItem Header="Podaci o lovostaju za Srbiju" IsEnabled="False" />
+                        </ContextMenu>
+                    </ui:NavigationViewItem.ContextMenu>
+                </ui:NavigationViewItem>
+            </ui:NavigationView.FooterMenuItems>
+
+        </ui:NavigationView>
+    </Grid>
+</ui:FluentWindow>

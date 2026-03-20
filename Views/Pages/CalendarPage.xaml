@@ -287,14 +287,14 @@
                 Visibility="{Binding IsDiaryEditorOpen, Converter={StaticResource BoolToVisibility}}">
                 <ui:Card
                     Width="680"
+                    MaxHeight="580"
                     Padding="24"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
@@ -303,20 +303,10 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <ui:SymbolIcon Symbol="Notebook24" FontSize="20" Margin="0,0,8,0" />
                                 <TextBlock
+                                    Text="Novi zapis u dnevnik"
                                     FontSize="20"
                                     FontWeight="SemiBold"
-                                    VerticalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="Novi zapis u dnevnik" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsDiaryEditMode}" Value="True">
-                                                    <Setter Property="Text" Value="Izmeni zapis" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                    VerticalAlignment="Center" />
                             </StackPanel>
                             <ui:Button
                                 Icon="{ui:SymbolIcon Dismiss24}"
@@ -325,8 +315,11 @@
                                 HorizontalAlignment="Right" />
                         </Grid>
 
-                        <!-- Input section: Title, Date, Notes, Add fish -->
-                        <ui:Card Grid.Row="1" Padding="16" Margin="0,0,0,16">
+                        <!-- Scrollable content -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
+                            <StackPanel>
+                                <!-- Input section: Title, Date, Notes, Add fish -->
+                                <ui:Card Padding="16" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -368,14 +361,21 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
                                     <TextBlock Grid.Row="0" Text="Beleške" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                    <TextBox
+                                    <Border
                                         Grid.Row="1"
-                                        Text="{Binding DiaryNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                        AcceptsReturn="True"
-                                        TextWrapping="Wrap"
-                                        Height="100"
-                                        VerticalScrollBarVisibility="Auto"
-                                        VerticalContentAlignment="Top" />
+                                        BorderBrush="{ui:ThemeResource ControlStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Height="70">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <TextBox
+                                                Text="{Binding DiaryNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                AcceptsReturn="True"
+                                                TextWrapping="Wrap"
+                                                BorderThickness="0"
+                                                Padding="8" />
+                                        </ScrollViewer>
+                                    </Border>
                                 </Grid>
 
                                 <!-- Add fish section -->
@@ -387,65 +387,67 @@
 
                                     <TextBlock Grid.Row="0" Text="Dodaj ulov" FontWeight="SemiBold" Margin="0,0,0,8" />
 
-                                    <Grid Grid.Row="1">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="2*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Row="1">
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <!-- Fish type ComboBox -->
-                                        <ComboBox
-                                            Grid.Column="0"
-                                            ItemsSource="{Binding AvailableFishTypes}"
-                                            SelectedItem="{Binding SelectedFishType, Mode=TwoWay}"
-                                            Margin="0,0,12,0">
-                                            <ComboBox.Style>
-                                                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding SelectedFishType}" Value="{x:Null}">
-                                                            <Setter Property="Text" Value="Izaberi ulov" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ComboBox.Style>
-                                        </ComboBox>
+                                            <!-- Fish type ComboBox -->
+                                            <ComboBox
+                                                Grid.Column="0"
+                                                Width="280"
+                                                ItemsSource="{Binding FilteredFishTypes}"
+                                                SelectedItem="{Binding SelectedFishType, Mode=TwoWay}"
+                                                IsEditable="True"
+                                                IsTextSearchEnabled="True"
+                                                Text="Izaberi ulov..."
+                                                Margin="0,0,12,0" />
 
-                                        <!-- Quantity/Weight toggle -->
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                                            <RadioButton Content="Kom" IsChecked="{Binding UseQuantity}" Margin="0,0,8,0" />
-                                            <RadioButton Content="Kg" />
-                                        </StackPanel>
+                                            <!-- Quantity/Weight toggle -->
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <RadioButton Content="Kom" IsChecked="{Binding UseQuantity}" Margin="0,0,8,0" />
+                                                <RadioButton Content="Kg" />
+                                            </StackPanel>
+                                        </Grid>
 
-                                        <!-- Quantity/Weight input -->
-                                        <ui:TextBox
-                                            Grid.Column="2"
-                                            Visibility="{Binding UseQuantity, Converter={StaticResource BoolToVisibility}}"
-                                            Text="{Binding FishQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                            PlaceholderText="Količina"
-                                            Margin="0,0,12,0" />
-                                        <ui:TextBox
-                                            Grid.Column="2"
-                                            Visibility="{Binding UseQuantity, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
-                                            Text="{Binding FishWeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                            PlaceholderText="Težina (kg)"
-                                            Margin="0,0,12,0" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
 
-                                        <!-- Add button -->
-                                        <ui:Button
-                                            Grid.Column="3"
-                                            Content="Dodaj"
-                                            Icon="{ui:SymbolIcon Add24}"
-                                            Command="{Binding AddFishToDiaryCommand}"
-                                            Appearance="Secondary" />
-                                    </Grid>
+                                            <!-- Quantity/Weight input -->
+                                            <ui:TextBox
+                                                Grid.Column="0"
+                                                Visibility="{Binding UseQuantity, Converter={StaticResource BoolToVisibility}}"
+                                                Text="{Binding FishQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                PlaceholderText="Količina (kom)"
+                                                Margin="0,0,12,0" />
+                                            <ui:TextBox
+                                                Grid.Column="0"
+                                                Visibility="{Binding UseQuantity, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
+                                                Text="{Binding FishWeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                PlaceholderText="Težina (kg)"
+                                                Margin="0,0,12,0" />
+
+                                            <!-- Add button -->
+                                            <ui:Button
+                                                Grid.Column="1"
+                                                Content="Dodaj"
+                                                Icon="{ui:SymbolIcon Add24}"
+                                                Command="{Binding AddFishToDiaryCommand}"
+                                                Appearance="Primary" />
+                                        </Grid>
+                                    </StackPanel>
                                 </Grid>
                             </Grid>
                         </ui:Card>
 
-                        <!-- Fish list section with fixed height and scrollbar -->
-                        <Grid Grid.Row="2" Margin="0,0,0,16">
+                                <!-- Fish list section -->
+                                <Grid Margin="0,0,0,0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
@@ -457,8 +459,7 @@
                                 Grid.Row="1"
                                 Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
                                 CornerRadius="8"
-                                MinHeight="80"
-                                MaxHeight="180">
+                                Height="120">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
                                     <Grid>
                                         <ItemsControl ItemsSource="{Binding DiaryCaughtFish}">
@@ -508,11 +509,13 @@
                                             Visibility="{Binding DiaryCaughtFish.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
                                     </Grid>
                                 </ScrollViewer>
-                            </Border>
-                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
 
                         <!-- Editor footer -->
-                        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
                             <ui:Button
                                 Content="Otkaži"
                                 Command="{Binding CancelDiaryEditorCommand}"

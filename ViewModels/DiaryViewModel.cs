@@ -48,9 +48,6 @@ public partial class DiaryViewModel : ObservableObject
     private ObservableCollection<CaughtFishViewModel> _editorCaughtFish = [];
 
     [ObservableProperty]
-    private ObservableCollection<string> _availableFishTypes = [];
-
-    [ObservableProperty]
     private string? _selectedFishType;
 
     [ObservableProperty]
@@ -63,9 +60,53 @@ public partial class DiaryViewModel : ObservableObject
     private bool _useQuantity = true;
 
     [ObservableProperty]
+    private string _fishFilter = string.Empty;
+
+    [ObservableProperty]
+    private ObservableCollection<string> _filteredFishTypes = [];
+
+    [ObservableProperty]
+    private bool _isFishDropdownOpen;
+
+    [ObservableProperty]
     private bool _isEditMode;
 
+    private List<string> _allFishTypes = [];
     private Guid? _editingEntryId;
+
+    partial void OnEditorTitleChanged(string value)
+    {
+        SaveEntryCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnFishFilterChanged(string value)
+    {
+        FilterFishTypes();
+        IsFishDropdownOpen = true;
+    }
+
+    private void FilterFishTypes()
+    {
+        FilteredFishTypes.Clear();
+        var filter = FishFilter?.ToLowerInvariant() ?? string.Empty;
+
+        foreach (var fish in _allFishTypes.Where(f =>
+            string.IsNullOrEmpty(filter) || f.ToLowerInvariant().Contains(filter)))
+        {
+            FilteredFishTypes.Add(fish);
+        }
+    }
+
+    [RelayCommand]
+    private void SelectFishFromDropdown(string? fish)
+    {
+        if (!string.IsNullOrEmpty(fish))
+        {
+            SelectedFishType = fish;
+            FishFilter = fish;
+            IsFishDropdownOpen = false;
+        }
+    }
 
     public DiaryViewModel(
         ILogger<DiaryViewModel> logger,
@@ -89,11 +130,12 @@ public partial class DiaryViewModel : ObservableObject
             await _diaryService.LoadEntriesAsync();
 
             // Load fish types
-            AvailableFishTypes.Clear();
-            foreach (var species in _fishSpeciesService.GetAllSpecies().Where(s => !s.IsProtected))
-            {
-                AvailableFishTypes.Add(species.Name);
-            }
+            _allFishTypes = _fishSpeciesService.GetAllSpecies()
+                .Where(s => !s.IsProtected)
+                .Select(s => s.Name)
+                .OrderBy(n => n)
+                .ToList();
+            FilterFishTypes();
 
             RefreshEntries();
         }
@@ -127,6 +169,7 @@ public partial class DiaryViewModel : ObservableObject
         EditorNotes = string.Empty;
         EditorCaughtFish.Clear();
         SelectedFishType = null;
+        FishFilter = string.Empty;
         FishQuantity = string.Empty;
         FishWeight = string.Empty;
         UseQuantity = true;
@@ -143,6 +186,7 @@ public partial class DiaryViewModel : ObservableObject
         EditorNotes = string.Empty;
         EditorCaughtFish.Clear();
         SelectedFishType = null;
+        FishFilter = string.Empty;
         FishQuantity = string.Empty;
         FishWeight = string.Empty;
         UseQuantity = true;
@@ -154,20 +198,18 @@ public partial class DiaryViewModel : ObservableObject
     {
         if (entryVm == null) return;
 
-        var entry = _diaryService.GetEntryForDate(entryVm.Date);
-        if (entry == null) return;
-
-        _editingEntryId = entry.Id;
+        _editingEntryId = entryVm.Id;
         IsEditMode = true;
-        EditorDate = entry.Date;
-        EditorTitle = entry.Title;
-        EditorNotes = entry.Notes;
+        EditorDate = entryVm.Date;
+        EditorTitle = entryVm.Title;
+        EditorNotes = entryVm.Notes;
         EditorCaughtFish.Clear();
-        foreach (var fish in entry.CaughtFish)
+        foreach (var fish in entryVm.CaughtFish)
         {
             EditorCaughtFish.Add(new CaughtFishViewModel(fish));
         }
         SelectedFishType = null;
+        FishFilter = string.Empty;
         FishQuantity = string.Empty;
         FishWeight = string.Empty;
         UseQuantity = true;
@@ -179,10 +221,7 @@ public partial class DiaryViewModel : ObservableObject
     {
         if (entryVm == null) return;
 
-        var entry = _diaryService.GetEntryForDate(entryVm.Date);
-        if (entry == null) return;
-
-        await _diaryService.DeleteEntryAsync(entry.Id);
+        await _diaryService.DeleteEntryAsync(entryVm.Id);
         RefreshEntries();
     }
 
@@ -206,6 +245,7 @@ public partial class DiaryViewModel : ObservableObject
 
         // Reset fields
         SelectedFishType = null;
+        FishFilter = string.Empty;
         FishQuantity = string.Empty;
         FishWeight = string.Empty;
     }
@@ -219,15 +259,9 @@ public partial class DiaryViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanSaveEntry))]
     private async Task SaveEntryAsync()
     {
-        // Validate required title
-        if (string.IsNullOrWhiteSpace(EditorTitle))
-        {
-            return;
-        }
-
         var entry = new DiaryEntry
         {
             Id = _editingEntryId ?? Guid.NewGuid(),
@@ -249,6 +283,8 @@ public partial class DiaryViewModel : ObservableObject
         IsEditorOpen = false;
         RefreshEntries();
     }
+
+    private bool CanSaveEntry() => !string.IsNullOrWhiteSpace(EditorTitle);
 
     [RelayCommand]
     private void CancelEditor()
@@ -275,6 +311,7 @@ public partial class DiaryViewModel : ObservableObject
 /// </summary>
 public partial class DiaryEntryViewModel : ObservableObject
 {
+    public Guid Id { get; }
     public DateTime Date { get; }
     public string DateDisplay { get; }
     public string Title { get; }
@@ -282,14 +319,17 @@ public partial class DiaryEntryViewModel : ObservableObject
     public string NotesPreview { get; }
     public int FishCount { get; }
     public string FishSummary { get; }
+    public List<CaughtFish> CaughtFish { get; }
 
     public DiaryEntryViewModel(DiaryEntry entry)
     {
+        Id = entry.Id;
         Date = entry.Date;
         DateDisplay = entry.Date.ToString("dd. MMMM yyyy.", new System.Globalization.CultureInfo("sr-Latn-RS"));
         Title = entry.Title;
         Notes = entry.Notes;
         NotesPreview = entry.Notes.Length > 100 ? entry.Notes[..100] + "..." : entry.Notes;
+        CaughtFish = entry.CaughtFish;
         FishCount = entry.CaughtFish.Count;
 
         if (entry.CaughtFish.Count == 0)

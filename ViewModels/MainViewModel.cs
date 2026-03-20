@@ -78,9 +78,6 @@ public partial class MainViewModel : ObservableObject
     private ObservableCollection<CaughtFishEditorItem> _diaryCaughtFish = [];
 
     [ObservableProperty]
-    private ObservableCollection<string> _availableFishTypes = [];
-
-    [ObservableProperty]
     private string? _selectedFishType;
 
     [ObservableProperty]
@@ -93,9 +90,49 @@ public partial class MainViewModel : ObservableObject
     private bool _useQuantity = true;
 
     [ObservableProperty]
-    private bool _isDiaryEditMode;
+    private string _fishFilter = string.Empty;
 
-    private Guid? _editingDiaryId;
+    [ObservableProperty]
+    private ObservableCollection<string> _filteredFishTypes = [];
+
+    [ObservableProperty]
+    private bool _isFishDropdownOpen;
+
+    private List<string> _allFishTypes = [];
+
+    partial void OnDiaryTitleChanged(string value)
+    {
+        SaveDiaryEntryCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnFishFilterChanged(string value)
+    {
+        FilterFishTypes();
+        IsFishDropdownOpen = true;
+    }
+
+    private void FilterFishTypes()
+    {
+        FilteredFishTypes.Clear();
+        var filter = FishFilter?.ToLowerInvariant() ?? string.Empty;
+
+        foreach (var fish in _allFishTypes.Where(f =>
+            string.IsNullOrEmpty(filter) || f.ToLowerInvariant().Contains(filter)))
+        {
+            FilteredFishTypes.Add(fish);
+        }
+    }
+
+    [RelayCommand]
+    private void SelectFishFromDropdown(string? fish)
+    {
+        if (!string.IsNullOrEmpty(fish))
+        {
+            SelectedFishType = fish;
+            FishFilter = fish;
+            IsFishDropdownOpen = false;
+        }
+    }
 
     public MainViewModel(
         ILogger<MainViewModel> logger,
@@ -176,11 +213,12 @@ public partial class MainViewModel : ObservableObject
             await _diaryService.LoadEntriesAsync();
 
             // Load fish types for diary editor
-            AvailableFishTypes.Clear();
-            foreach (var species in _fishSpeciesService.GetAllSpecies().Where(s => !s.IsProtected))
-            {
-                AvailableFishTypes.Add(species.Name);
-            }
+            _allFishTypes = _fishSpeciesService.GetAllSpecies()
+                .Where(s => !s.IsProtected)
+                .Select(s => s.Name)
+                .OrderBy(n => n)
+                .ToList();
+            FilterFishTypes();
 
             BuildCalendarDays();
         }
@@ -264,34 +302,14 @@ public partial class MainViewModel : ObservableObject
     {
         if (day == null) return;
 
-        var existingEntry = _diaryService.GetEntryForDate(day.Date);
-
-        if (existingEntry != null)
-        {
-            // Edit existing
-            _editingDiaryId = existingEntry.Id;
-            IsDiaryEditMode = true;
-            DiaryDate = existingEntry.Date;
-            DiaryTitle = existingEntry.Title;
-            DiaryNotes = existingEntry.Notes;
-            DiaryCaughtFish.Clear();
-            foreach (var fish in existingEntry.CaughtFish)
-            {
-                DiaryCaughtFish.Add(new CaughtFishEditorItem(fish));
-            }
-        }
-        else
-        {
-            // New entry
-            _editingDiaryId = null;
-            IsDiaryEditMode = false;
-            DiaryDate = day.Date;
-            DiaryTitle = string.Empty;
-            DiaryNotes = string.Empty;
-            DiaryCaughtFish.Clear();
-        }
+        // Always create new entry (multiple entries per day allowed)
+        DiaryDate = day.Date;
+        DiaryTitle = string.Empty;
+        DiaryNotes = string.Empty;
+        DiaryCaughtFish.Clear();
 
         SelectedFishType = null;
+        FishFilter = string.Empty;
         FishQuantity = string.Empty;
         FishWeight = string.Empty;
         UseQuantity = true;
@@ -319,6 +337,7 @@ public partial class MainViewModel : ObservableObject
         DiaryCaughtFish.Add(new CaughtFishEditorItem(caught));
 
         SelectedFishType = null;
+        FishFilter = string.Empty;
         FishQuantity = string.Empty;
         FishWeight = string.Empty;
     }
@@ -332,36 +351,25 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanSaveDiaryEntry))]
     private async Task SaveDiaryEntryAsync()
     {
-        // Validate required title
-        if (string.IsNullOrWhiteSpace(DiaryTitle))
-        {
-            return;
-        }
-
         var entry = new DiaryEntry
         {
-            Id = _editingDiaryId ?? Guid.NewGuid(),
+            Id = Guid.NewGuid(),
             Date = DiaryDate,
             Title = DiaryTitle.Trim(),
             Notes = DiaryNotes,
             CaughtFish = DiaryCaughtFish.Select(f => f.ToModel()).ToList()
         };
 
-        if (IsDiaryEditMode && _editingDiaryId.HasValue)
-        {
-            await _diaryService.UpdateEntryAsync(entry);
-        }
-        else
-        {
-            await _diaryService.AddEntryAsync(entry);
-        }
+        await _diaryService.AddEntryAsync(entry);
 
         IsDiaryEditorOpen = false;
         BuildCalendarDays(); // Refresh to show diary indicator
     }
+
+    private bool CanSaveDiaryEntry() => !string.IsNullOrWhiteSpace(DiaryTitle);
 
     [RelayCommand]
     private void CancelDiaryEditor()

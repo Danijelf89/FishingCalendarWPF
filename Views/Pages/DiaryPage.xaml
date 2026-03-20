@@ -174,8 +174,8 @@
             Background="#80000000"
             Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibility}}">
             <ui:Card
-                MaxWidth="600"
-                MaxHeight="700"
+                Width="600"
+                MaxHeight="580"
                 Padding="24"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
@@ -211,7 +211,7 @@
                     </Grid>
 
                     <!-- Editor content -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="500">
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <!-- Title (required) -->
                             <TextBlock Margin="0,0,0,4">
@@ -231,14 +231,21 @@
 
                             <!-- Notes -->
                             <TextBlock Text="Beleške" FontWeight="SemiBold" Margin="0,0,0,4" />
-                            <ui:TextBox
-                                Text="{Binding EditorNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                PlaceholderText="Opišite vaše pecanje - lokacija, vreme, uslovi..."
-                                AcceptsReturn="True"
-                                TextWrapping="Wrap"
-                                MinHeight="100"
-                                MaxHeight="150"
-                                Margin="0,0,0,16" />
+                            <Border
+                                BorderBrush="{ui:ThemeResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Height="70"
+                                Margin="0,0,0,16">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <TextBox
+                                        Text="{Binding EditorNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        AcceptsReturn="True"
+                                        TextWrapping="Wrap"
+                                        BorderThickness="0"
+                                        Padding="8" />
+                                </ScrollViewer>
+                            </Border>
 
                             <!-- Add fish section -->
                             <TextBlock Text="Dodaj ulov" FontWeight="SemiBold" Margin="0,0,0,8" />
@@ -246,98 +253,115 @@
                                 <StackPanel>
                                     <Grid Margin="0,0,0,8">
                                         <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
+                                        <!-- Fish type ComboBox -->
                                         <ComboBox
                                             Grid.Column="0"
-                                            ItemsSource="{Binding AvailableFishTypes}"
+                                            Width="250"
+                                            ItemsSource="{Binding FilteredFishTypes}"
                                             SelectedItem="{Binding SelectedFishType, Mode=TwoWay}"
-                                            Margin="0,0,8,0" />
+                                            IsEditable="True"
+                                            IsTextSearchEnabled="True"
+                                            Text="Izaberi ulov..."
+                                            Margin="0,0,12,0" />
 
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                            <RadioButton Content="Količina" IsChecked="{Binding UseQuantity}" Margin="0,0,8,0" />
-                                            <RadioButton Content="Težina" />
+                                        <!-- Quantity/Weight toggle -->
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <RadioButton Content="Kom" IsChecked="{Binding UseQuantity}" Margin="0,0,8,0" />
+                                            <RadioButton Content="Kg" />
                                         </StackPanel>
                                     </Grid>
 
-                                    <Grid Margin="0,0,0,8">
+                                    <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
+                                        <!-- Quantity/Weight input -->
                                         <ui:TextBox
                                             Grid.Column="0"
                                             Visibility="{Binding UseQuantity, Converter={StaticResource BoolToVisibility}}"
                                             Text="{Binding FishQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                             PlaceholderText="Količina (kom)"
-                                            Margin="0,0,8,0" />
-
+                                            Margin="0,0,12,0" />
                                         <ui:TextBox
                                             Grid.Column="0"
                                             Visibility="{Binding UseQuantity, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"
                                             Text="{Binding FishWeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                             PlaceholderText="Težina (kg)"
-                                            Margin="0,0,8,0" />
+                                            Margin="0,0,12,0" />
 
+                                        <!-- Add button -->
                                         <ui:Button
                                             Grid.Column="1"
                                             Content="Dodaj"
                                             Icon="{ui:SymbolIcon Add24}"
                                             Command="{Binding AddFishToListCommand}"
-                                            Appearance="Secondary" />
+                                            Appearance="Primary" />
                                     </Grid>
                                 </StackPanel>
                             </ui:Card>
 
                             <!-- Fish list -->
                             <TextBlock Text="Lista ulova" FontWeight="SemiBold" Margin="0,0,0,8" />
-                            <ItemsControl ItemsSource="{Binding EditorCaughtFish}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border
-                                            Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
-                                            CornerRadius="4"
-                                            Padding="12,8"
-                                            Margin="0,0,0,4">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
+                            <Border
+                                Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                                CornerRadius="8"
+                                Height="120">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                                    <Grid>
+                                        <ItemsControl ItemsSource="{Binding EditorCaughtFish}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border
+                                                        Background="{ui:ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                                        CornerRadius="4"
+                                                        Padding="12,8"
+                                                        Margin="0,0,0,4">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
 
-                                                <TextBlock
-                                                    Grid.Column="0"
-                                                    Text="{Binding FishName}"
-                                                    VerticalAlignment="Center" />
-                                                <TextBlock
-                                                    Grid.Column="1"
-                                                    Text="{Binding DisplayQuantity}"
-                                                    Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
-                                                    Margin="0,0,12,0"
-                                                    VerticalAlignment="Center" />
-                                                <ui:Button
-                                                    Grid.Column="2"
-                                                    Icon="{ui:SymbolIcon Delete24}"
-                                                    Command="{Binding DataContext.RemoveFishFromListCommand, RelativeSource={RelativeSource AncestorType=Page}}"
-                                                    CommandParameter="{Binding}"
-                                                    Appearance="Secondary"
-                                                    Padding="4" />
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                                            <TextBlock
+                                                                Grid.Column="0"
+                                                                Text="{Binding FishName}"
+                                                                VerticalAlignment="Center" />
+                                                            <TextBlock
+                                                                Grid.Column="1"
+                                                                Text="{Binding DisplayQuantity}"
+                                                                Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                                                Margin="0,0,12,0"
+                                                                VerticalAlignment="Center" />
+                                                            <ui:Button
+                                                                Grid.Column="2"
+                                                                Icon="{ui:SymbolIcon Delete24}"
+                                                                Command="{Binding DataContext.RemoveFishFromListCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                                CommandParameter="{Binding}"
+                                                                Appearance="Secondary"
+                                                                Padding="4" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
 
-                            <TextBlock
-                                Text="Još niste dodali ulov"
-                                Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"
-                                HorizontalAlignment="Center"
-                                Margin="0,8,0,0"
-                                Visibility="{Binding EditorCaughtFish.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                        <TextBlock
+                                            Text="Još niste dodali ulov"
+                                            Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding EditorCaughtFish.Count, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
 

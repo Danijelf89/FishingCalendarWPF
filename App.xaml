@@ -4,6 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:converters="clr-namespace:FishingCalendar.Converters"
+  ShutdownMode="OnExplicitShutdown"
   DispatcherUnhandledException="OnDispatcherUnhandledException"
   Exit="OnExit"
   Startup="OnStartup">

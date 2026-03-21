@@ -1,3 +1,6 @@
+using System.Windows;
+using FishingCalendar.Services.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using Wpf.Ui;
 using Wpf.Ui.Controls;
 
@@ -8,8 +11,12 @@ namespace FishingCalendar.Views;
 /// </summary>
 public partial class MainWindow : FluentWindow
 {
-    public MainWindow(INavigationService navigationService, IServiceProvider serviceProvider)
+    private readonly ISettingsService _settingsService;
+
+    public MainWindow(INavigationService navigationService, IServiceProvider serviceProvider, ISettingsService settingsService)
     {
+        _settingsService = settingsService;
+
         InitializeComponent();
 
         // Set up navigation
@@ -20,6 +27,28 @@ public partial class MainWindow : FluentWindow
         RootNavigation.Loaded += (s, e) =>
         {
             RootNavigation.Navigate(typeof(Pages.CalendarPage));
+
+            // Load location from settings
+            if (_settingsService.Settings.HasSelectedCity && !string.IsNullOrEmpty(_settingsService.Settings.SelectedCity))
+            {
+                SetLocation(_settingsService.Settings.SelectedCity);
+            }
         };
+    }
+
+    /// <summary>
+    /// Sets the location display in the title bar.
+    /// </summary>
+    public void SetLocation(string? cityName)
+    {
+        if (!string.IsNullOrEmpty(cityName))
+        {
+            LocationText.Text = $"Lokacija: {cityName}";
+            LocationBorder.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            LocationBorder.Visibility = Visibility.Collapsed;
+        }
     }
 }

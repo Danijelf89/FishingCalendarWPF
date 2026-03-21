@@ -459,18 +459,21 @@ public partial class MainViewModel : ObservableObject
 
             var dayVm = new CalendarDayViewModel(date, fishItems, favorites, CurrentMonth, hasDiaryEntry);
 
-            // Add weather data if available
-            var weather = _weatherService.GetWeatherForDate(date);
-            if (weather != null)
+            // Add weather data only if user has selected a city
+            if (_settingsService.Settings.HasSelectedCity)
             {
-                dayVm.SetWeather(
-                    weather.Icon,
-                    weather.Description,
-                    weather.TemperatureMax,
-                    weather.TemperatureMin,
-                    weather.WindSpeedMax,
-                    weather.Sunrise,
-                    weather.Sunset);
+                var weather = _weatherService.GetWeatherForDate(date);
+                if (weather != null)
+                {
+                    dayVm.SetWeather(
+                        weather.Icon,
+                        weather.Description,
+                        weather.TemperatureMax,
+                        weather.TemperatureMin,
+                        weather.WindSpeedMax,
+                        weather.Sunrise,
+                        weather.Sunset);
+                }
             }
 
             Days.Add(dayVm);

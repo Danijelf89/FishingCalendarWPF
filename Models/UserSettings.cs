@@ -16,8 +16,9 @@ public class UserSettings
     public bool IsDarkTheme { get; set; } = true;
 
     // Weather settings
-    public string SelectedCity { get; set; } = "Novi Sad";
+    public string SelectedCity { get; set; } = string.Empty;
     public int WeatherRefreshHours { get; set; } = 6; // Default: refresh every 6 hours
+    public bool HasSelectedCity { get; set; } = false; // True after user explicitly selects a city
 }
 
 /// <summary>

@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FishingCalendar.Models;
 using FishingCalendar.Services.Interfaces;
+using FishingCalendar.Views;
 using Microsoft.Extensions.Logging;
 using Wpf.Ui.Appearance;
 
@@ -285,8 +287,23 @@ public partial class SettingsViewModel : ObservableObject
 
             var refreshHours = GetRefreshHours();
             await _settingsService.UpdateWeatherSettingsAsync(SelectedCity.Name, refreshHours);
+
+            // Mark that user has selected a city
+            if (!_settingsService.Settings.HasSelectedCity)
+            {
+                _settingsService.Settings.HasSelectedCity = true;
+                await _settingsService.SaveSettingsAsync();
+            }
+
             _weatherService.SetRefreshInterval(refreshHours);
             await _weatherService.SetCityAsync(SelectedCity);
+
+            // Update location in main window header
+            if (Application.Current.MainWindow is MainWindow mainWindow)
+            {
+                mainWindow.SetLocation(SelectedCity.Name);
+            }
+
             _logger.LogInformation("Podešavanja vremenske prognoze sačuvana: {City}, {Hours}h", SelectedCity.Name, refreshHours);
         }
         catch (Exception ex)

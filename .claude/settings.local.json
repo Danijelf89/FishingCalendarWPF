@@ -18,7 +18,9 @@
       "Bash(cmd /c \"rd /s /q bin\")",
       "Bash(powershell -Command \"cd ''C:\\\\Users\\\\CD-LP000026\\\\Desktop\\\\FsihingWPF\\\\FishingCalendarWPF''; Remove-Item -Recurse -Force obj,bin -ErrorAction SilentlyContinue; dotnet restore; dotnet build\")",
       "Bash(taskkill:*)",
-      "Bash(powershell -Command \"Stop-Process -Name FishingCalendar -Force -ErrorAction SilentlyContinue\")"
+      "Bash(powershell -Command \"Stop-Process -Name FishingCalendar -Force -ErrorAction SilentlyContinue\")",
+      "Bash(powershell -Command \"Remove-Item -Path \"\"$env:LOCALAPPDATA\\\\FishingCalendar\\\\settings.json\"\" -Force -ErrorAction SilentlyContinue; Write-Host ''Settings file deleted''\")",
+      "Bash(powershell -Command:*)"
     ]
   }
 }

@@ -31,19 +31,26 @@ public class NotificationBackgroundService : BackgroundService
     {
         _logger.LogInformation("Notification background service started");
 
-        while (!stoppingToken.IsCancellationRequested)
+        try
         {
-            try
+            while (!stoppingToken.IsCancellationRequested)
             {
-                await CheckAndNotifyAsync();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error in notification check");
-            }
+                try
+                {
+                    await CheckAndNotifyAsync();
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogError(ex, "Error in notification check");
+                }
 
-            // Check every minute
-            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+                // Check every minute
+                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when the service is stopping
         }
 
         _logger.LogInformation("Notification background service stopped");

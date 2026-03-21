@@ -25,8 +25,26 @@
         <!-- Title Bar -->
         <ui:TitleBar
             Grid.Row="0"
-            Title="🐟 Idemo na pecanje"
-            Icon="/Assets/wpfui-icon-256.png" />
+            Icon="/Assets/wpfui-icon-256.png">
+            <ui:TitleBar.Header>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🐟 Idemo na pecanje" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Border
+                        x:Name="LocationBorder"
+                        Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                        CornerRadius="4"
+                        Padding="8,2"
+                        Margin="16,0,0,0"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Location20" FontSize="14" Margin="0,0,4,0" />
+                            <TextBlock x:Name="LocationText" Text="Lokacija: -" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ui:TitleBar.Header>
+        </ui:TitleBar>
 
         <!-- Navigation -->
         <ui:NavigationView

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FishingCalendar.Models;
@@ -168,7 +169,7 @@ public partial class MainViewModel : ObservableObject
     partial void OnSelectedFilterIndexChanged(int value)
     {
         SelectedFilter = (FishFilterOption)value;
-        BuildCalendarDays();
+        _ = BuildCalendarDaysAsync();
     }
 
     partial void OnDialogFilterIndexChanged(int value)
@@ -244,7 +245,7 @@ public partial class MainViewModel : ObservableObject
                 .ToList();
             FilterFishTypes();
 
-            BuildCalendarDays();
+            await BuildCalendarDaysAsync();
         }
         catch (Exception ex)
         {
@@ -257,7 +258,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void NavigateMonth(object? offsetParam)
+    private async Task NavigateMonthAsync(object? offsetParam)
     {
         var offset = offsetParam switch
         {
@@ -266,14 +267,14 @@ public partial class MainViewModel : ObservableObject
             _ => 0
         };
         CurrentMonth = CurrentMonth.AddMonths(offset);
-        BuildCalendarDays();
+        await BuildCalendarDaysAsync();
     }
 
     [RelayCommand]
-    private void GoToToday()
+    private async Task GoToTodayAsync()
     {
         CurrentMonth = DateTime.Today;
-        BuildCalendarDays();
+        await BuildCalendarDaysAsync();
     }
 
     [RelayCommand]
@@ -286,7 +287,7 @@ public partial class MainViewModel : ObservableObject
         {
             await _dataService.LoadDataAsync();
             await _diaryService.LoadEntriesAsync();
-            BuildCalendarDays();
+            await BuildCalendarDaysAsync();
             _logger.LogInformation("Calendar refreshed");
         }
         finally
@@ -406,7 +407,7 @@ public partial class MainViewModel : ObservableObject
         await _diaryService.AddEntryAsync(entry);
 
         IsDiaryEditorOpen = false;
-        BuildCalendarDays(); // Refresh to show diary indicator
+        await BuildCalendarDaysAsync(); // Refresh to show diary indicator
     }
 
     private bool CanSaveDiaryEntry() => !string.IsNullOrWhiteSpace(DiaryTitle);
@@ -417,67 +418,82 @@ public partial class MainViewModel : ObservableObject
         IsDiaryEditorOpen = false;
     }
 
-    private void BuildCalendarDays()
+    private async Task BuildCalendarDaysAsync()
     {
-        Days.Clear();
-
         var firstOfMonth = new DateTime(CurrentMonth.Year, CurrentMonth.Month, 1);
-
-        // Izračunaj početni dan (Nedelja = 0)
         var startDayOfWeek = (int)firstOfMonth.DayOfWeek;
         var startDate = firstOfMonth.AddDays(-startDayOfWeek);
-
-        // Uvek prikaži 6 nedelja (42 dana) za konzistentan grid
         var favorites = _settingsService.Settings.SelectedFish;
+        var currentMonth = CurrentMonth;
+        var selectedFilter = SelectedFilter;
+        var hasSelectedCity = _settingsService.Settings.HasSelectedCity;
 
-        // Dobij sve lovljive vrste riba (ne zaštićene)
-        var allSpecies = _fishSpeciesService.GetAllSpecies()
-            .Where(s => !s.IsProtected)
-            .ToList();
-
-        for (int i = 0; i < 42; i++)
+        // Run heavy work on background thread
+        var calendarDays = await Task.Run(() =>
         {
-            var date = startDate.AddDays(i);
+            var days = new List<CalendarDayViewModel>();
 
-            // Kreiraj FishDayItem za svaku ribu sa statusom
-            var fishItems = allSpecies.Select(species => new FishDayItem
+            // Dobij sve lovljive vrste riba (ne zaštićene)
+            var allSpecies = _fishSpeciesService.GetAllSpecies()
+                .Where(s => !s.IsProtected)
+                .ToList();
+
+            for (int i = 0; i < 42; i++)
             {
-                Name = species.Name,
-                Status = _fishSpeciesService.GetFishingStatus(species.Name, date)
-            }).ToList();
+                var date = startDate.AddDays(i);
 
-            // Primeni filter
-            fishItems = SelectedFilter switch
-            {
-                FishFilterOption.AllowedOnly => fishItems.Where(f => f.Status == FishingStatus.Allowed).ToList(),
-                FishFilterOption.ClosedSeasonOnly => fishItems.Where(f => f.Status == FishingStatus.ClosedSeason).ToList(),
-                _ => fishItems
-            };
-
-            // Check for diary entry
-            var hasDiaryEntry = _diaryService.HasEntryForDate(date);
-
-            var dayVm = new CalendarDayViewModel(date, fishItems, favorites, CurrentMonth, hasDiaryEntry);
-
-            // Add weather data only if user has selected a city
-            if (_settingsService.Settings.HasSelectedCity)
-            {
-                var weather = _weatherService.GetWeatherForDate(date);
-                if (weather != null)
+                // Kreiraj FishDayItem za svaku ribu sa statusom
+                var fishItems = allSpecies.Select(species => new FishDayItem
                 {
-                    dayVm.SetWeather(
-                        weather.Icon,
-                        weather.Description,
-                        weather.TemperatureMax,
-                        weather.TemperatureMin,
-                        weather.WindSpeedMax,
-                        weather.Sunrise,
-                        weather.Sunset);
+                    Name = species.Name,
+                    Status = _fishSpeciesService.GetFishingStatus(species.Name, date)
+                }).ToList();
+
+                // Primeni filter
+                fishItems = selectedFilter switch
+                {
+                    FishFilterOption.AllowedOnly => fishItems.Where(f => f.Status == FishingStatus.Allowed).ToList(),
+                    FishFilterOption.ClosedSeasonOnly => fishItems.Where(f => f.Status == FishingStatus.ClosedSeason).ToList(),
+                    _ => fishItems
+                };
+
+                // Check for diary entry
+                var hasDiaryEntry = _diaryService.HasEntryForDate(date);
+
+                var dayVm = new CalendarDayViewModel(date, fishItems, favorites, currentMonth, hasDiaryEntry);
+
+                // Add weather data only if user has selected a city
+                if (hasSelectedCity)
+                {
+                    var weather = _weatherService.GetWeatherForDate(date);
+                    if (weather != null)
+                    {
+                        dayVm.SetWeather(
+                            weather.Icon,
+                            weather.Description,
+                            weather.TemperatureMax,
+                            weather.TemperatureMin,
+                            weather.WindSpeedMax,
+                            weather.Sunrise,
+                            weather.Sunset);
+                    }
                 }
+
+                days.Add(dayVm);
             }
 
-            Days.Add(dayVm);
-        }
+            return days;
+        });
+
+        // Update UI on main thread using Dispatcher
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            Days.Clear();
+            foreach (var day in calendarDays)
+            {
+                Days.Add(day);
+            }
+        });
 
         _logger.LogDebug("Built calendar with {Count} days, filter: {Filter}", Days.Count, SelectedFilter);
     }

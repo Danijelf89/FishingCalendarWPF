@@ -20,9 +20,10 @@ public class WeatherService : IWeatherService
     private int _refreshIntervalHours = 6;
     private const string Timezone = "Europe/Belgrade";
 
-    // Lista većih gradova u Srbiji
+    // Lista većih gradova u Srbiji i Hrvatskoj
     private static readonly List<CityInfo> _serbianCities =
     [
+        // Srbija
         new CityInfo("Novi Sad", 45.2671, 19.8335),
         new CityInfo("Beograd", 44.7866, 20.4489),
         new CityInfo("Niš", 43.3209, 21.8958),
@@ -52,7 +53,29 @@ public class WeatherService : IWeatherService
         new CityInfo("Loznica", 44.5336, 19.2261),
         new CityInfo("Prijepolje", 43.3833, 19.6500),
         new CityInfo("Novi Pazar", 43.1367, 20.5122),
-        new CityInfo("Aranđelovac", 44.3061, 20.5564)
+        new CityInfo("Aranđelovac", 44.3061, 20.5564),
+
+        // Hrvatska
+        new CityInfo("Zagreb", 45.8150, 15.9819),
+        new CityInfo("Split", 43.5081, 16.4402),
+        new CityInfo("Rijeka", 45.3271, 14.4422),
+        new CityInfo("Osijek", 45.5550, 18.6955),
+        new CityInfo("Zadar", 44.1194, 15.2314),
+        new CityInfo("Pula", 44.8666, 13.8496),
+        new CityInfo("Slavonski Brod", 45.1603, 18.0156),
+        new CityInfo("Karlovac", 45.4929, 15.5553),
+        new CityInfo("Varaždin", 46.3057, 16.3366),
+        new CityInfo("Šibenik", 43.7350, 15.8952),
+        new CityInfo("Sisak", 45.4658, 16.3725),
+        new CityInfo("Dubrovnik", 42.6507, 18.0944),
+        new CityInfo("Bjelovar", 45.8986, 16.8489),
+        new CityInfo("Koprivnica", 46.1628, 16.8272),
+        new CityInfo("Vukovar", 45.3517, 18.9986),
+        new CityInfo("Požega", 45.3403, 17.6858),
+        new CityInfo("Vinkovci", 45.2883, 18.8050),
+        new CityInfo("Čakovec", 46.3844, 16.4339),
+        new CityInfo("Makarska", 43.2969, 17.0178),
+        new CityInfo("Rovinj", 45.0811, 13.6387)
     ];
 
     public WeatherService(ILogger<WeatherService> logger, HttpClient httpClient)

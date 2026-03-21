@@ -20,6 +20,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Title Bar -->
@@ -92,5 +93,97 @@
             </ui:NavigationView.FooterMenuItems>
 
         </ui:NavigationView>
+
+        <!-- Footer with animated fish (water effect) -->
+        <Border
+            x:Name="FishFooter"
+            Grid.Row="2"
+            BorderThickness="0,1,0,0"
+            Height="50"
+            SizeChanged="FishFooter_SizeChanged">
+            <Border.BorderBrush>
+                <SolidColorBrush Color="#1565C0" Opacity="0.5" />
+            </Border.BorderBrush>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#E3F2FD" Offset="0" />
+                    <GradientStop Color="#90CAF9" Offset="0.3" />
+                    <GradientStop Color="#42A5F5" Offset="0.7" />
+                    <GradientStop Color="#1E88E5" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Canvas x:Name="FishCanvas" ClipToBounds="True">
+                <!-- Fish 1 - Large fish, slower -->
+                <TextBlock
+                    x:Name="Fish1"
+                    Text="🐟"
+                    FontFamily="Segoe UI Emoji"
+                    FontSize="28"
+                    Canvas.Top="10"
+                    RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="White" BlurRadius="4" ShadowDepth="1" Opacity="0.9" />
+                    </TextBlock.Effect>
+                    <TextBlock.RenderTransform>
+                        <TranslateTransform x:Name="Fish1Translate" X="-50" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+
+                <!-- Fish 2 - Medium fish, swims opposite direction -->
+                <TextBlock
+                    x:Name="Fish2"
+                    Text="🐟"
+                    FontFamily="Segoe UI Emoji"
+                    FontSize="22"
+                    Canvas.Top="18"
+                    RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="White" BlurRadius="4" ShadowDepth="1" Opacity="0.9" />
+                    </TextBlock.Effect>
+                    <TextBlock.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform ScaleX="-1" ScaleY="1" />
+                            <TranslateTransform x:Name="Fish2Translate" X="0" />
+                        </TransformGroup>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+
+                <!-- Fish 3 - Small fish -->
+                <TextBlock
+                    x:Name="Fish3"
+                    Text="🐟"
+                    FontFamily="Segoe UI Emoji"
+                    FontSize="18"
+                    Canvas.Top="5"
+                    RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="White" BlurRadius="4" ShadowDepth="1" Opacity="0.9" />
+                    </TextBlock.Effect>
+                    <TextBlock.RenderTransform>
+                        <TranslateTransform x:Name="Fish3Translate" X="-30" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+
+                <!-- Fish 4 - Large catfish (som) at the bottom, very slow -->
+                <TextBlock
+                    x:Name="Fish4"
+                    Text="🐋"
+                    FontFamily="Segoe UI Emoji"
+                    FontSize="36"
+                    Canvas.Top="12"
+                    Opacity="0.85"
+                    RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="5" ShadowDepth="2" Opacity="0.5" />
+                    </TextBlock.Effect>
+                    <TextBlock.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform ScaleX="-1" ScaleY="1" />
+                            <TranslateTransform x:Name="Fish4Translate" X="0" />
+                        </TransformGroup>
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+            </Canvas>
+        </Border>
     </Grid>
 </ui:FluentWindow>

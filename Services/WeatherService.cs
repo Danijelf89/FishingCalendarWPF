@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FishingCalendar.Models;
 using FishingCalendar.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 
@@ -15,22 +16,90 @@ public class WeatherService : IWeatherService
     private readonly HttpClient _httpClient;
     private List<DailyWeather> _forecast = [];
     private DateTime _lastFetch = DateTime.MinValue;
-
-    // Novi Sad koordinate
-    private const double Latitude = 45.2671;
-    private const double Longitude = 19.8335;
+    private CityInfo _currentCity;
+    private int _refreshIntervalHours = 6;
     private const string Timezone = "Europe/Belgrade";
+
+    // Lista većih gradova u Srbiji
+    private static readonly List<CityInfo> _serbianCities =
+    [
+        new CityInfo("Novi Sad", 45.2671, 19.8335),
+        new CityInfo("Beograd", 44.7866, 20.4489),
+        new CityInfo("Niš", 43.3209, 21.8958),
+        new CityInfo("Kragujevac", 44.0128, 20.9114),
+        new CityInfo("Subotica", 46.1003, 19.6658),
+        new CityInfo("Zrenjanin", 45.3816, 20.3826),
+        new CityInfo("Pančevo", 44.8708, 20.6403),
+        new CityInfo("Čačak", 43.8914, 20.3497),
+        new CityInfo("Kraljevo", 43.7257, 20.6894),
+        new CityInfo("Smederevo", 44.6628, 20.9272),
+        new CityInfo("Leskovac", 42.9981, 21.9461),
+        new CityInfo("Valjevo", 44.2767, 19.8914),
+        new CityInfo("Kruševac", 43.5800, 21.3269),
+        new CityInfo("Vranje", 42.5514, 21.9003),
+        new CityInfo("Šabac", 44.7558, 19.6942),
+        new CityInfo("Užice", 43.8586, 19.8489),
+        new CityInfo("Sombor", 45.7736, 19.1125),
+        new CityInfo("Požarevac", 44.6217, 21.1869),
+        new CityInfo("Pirot", 43.1531, 22.5856),
+        new CityInfo("Zaječar", 43.9042, 22.2858),
+        new CityInfo("Kikinda", 45.8297, 20.4653),
+        new CityInfo("Sremska Mitrovica", 44.9764, 19.6125),
+        new CityInfo("Jagodina", 43.9772, 21.2611),
+        new CityInfo("Vršac", 45.1167, 21.3033),
+        new CityInfo("Bor", 44.0747, 22.0969),
+        new CityInfo("Prokuplje", 43.2342, 21.5878),
+        new CityInfo("Loznica", 44.5336, 19.2261),
+        new CityInfo("Prijepolje", 43.3833, 19.6500),
+        new CityInfo("Novi Pazar", 43.1367, 20.5122),
+        new CityInfo("Aranđelovac", 44.3061, 20.5564)
+    ];
 
     public WeatherService(ILogger<WeatherService> logger, HttpClient httpClient)
     {
         _logger = logger;
         _httpClient = httpClient;
+        _currentCity = _serbianCities.First(c => c.Name == "Novi Sad");
+    }
+
+    public List<CityInfo> GetAvailableCities() => _serbianCities.OrderBy(c => c.Name).ToList();
+
+    public string GetCurrentCity() => _currentCity.Name;
+
+    public async Task SetCityAsync(CityInfo city)
+    {
+        var cityChanged = _currentCity.Name != city.Name;
+        _currentCity = city;
+
+        if (cityChanged)
+        {
+            _lastFetch = DateTime.MinValue; // Force refresh
+            _logger.LogInformation("Grad promenjen na: {City}", city.Name);
+        }
+
+        // Always fetch if we don't have data
+        if (_forecast.Count == 0 || cityChanged)
+        {
+            await RefreshForecastAsync();
+        }
+    }
+
+    public void SetRefreshInterval(int hours)
+    {
+        _refreshIntervalHours = hours;
+        _logger.LogInformation("Interval osvežavanja postavljen na {Hours} sati", hours);
+    }
+
+    public async Task RefreshForecastAsync()
+    {
+        _lastFetch = DateTime.MinValue; // Force refresh
+        await GetForecastAsync();
     }
 
     public async Task<List<DailyWeather>> GetForecastAsync()
     {
-        // Cache za 1 sat
-        if (_forecast.Count > 0 && DateTime.Now - _lastFetch < TimeSpan.FromHours(1))
+        // Cache based on configured interval
+        if (_forecast.Count > 0 && DateTime.Now - _lastFetch < TimeSpan.FromHours(_refreshIntervalHours))
         {
             return _forecast;
         }
@@ -38,7 +107,8 @@ public class WeatherService : IWeatherService
         try
         {
             var url = $"https://api.open-meteo.com/v1/forecast?" +
-                $"latitude={Latitude}&longitude={Longitude}" +
+                $"latitude={_currentCity.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}" +
+                $"&longitude={_currentCity.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}" +
                 $"&daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,sunrise,sunset" +
                 $"&timezone={System.Uri.EscapeDataString(Timezone)}" +
                 $"&forecast_days=16";

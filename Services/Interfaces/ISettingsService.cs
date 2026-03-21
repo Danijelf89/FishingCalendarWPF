@@ -36,4 +36,9 @@ public interface ISettingsService
     /// Ažurira temu aplikacije.
     /// </summary>
     Task UpdateThemeAsync(bool isDarkTheme);
+
+    /// <summary>
+    /// Ažurira podešavanja za vremensku prognozu.
+    /// </summary>
+    Task UpdateWeatherSettingsAsync(string city, int refreshHours);
 }

@@ -90,4 +90,11 @@ public class SettingsService : ISettingsService
         _settings.IsDarkTheme = isDarkTheme;
         await SaveSettingsAsync();
     }
+
+    public async Task UpdateWeatherSettingsAsync(string city, int refreshHours)
+    {
+        _settings.SelectedCity = city;
+        _settings.WeatherRefreshHours = refreshHours;
+        await SaveSettingsAsync();
+    }
 }

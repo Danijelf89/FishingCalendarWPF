@@ -16,7 +16,9 @@
       "Bash(cmd /c copy:*)",
       "Bash(cmd /c \"rd /s /q obj\")",
       "Bash(cmd /c \"rd /s /q bin\")",
-      "Bash(powershell -Command \"cd ''C:\\\\Users\\\\CD-LP000026\\\\Desktop\\\\FsihingWPF\\\\FishingCalendarWPF''; Remove-Item -Recurse -Force obj,bin -ErrorAction SilentlyContinue; dotnet restore; dotnet build\")"
+      "Bash(powershell -Command \"cd ''C:\\\\Users\\\\CD-LP000026\\\\Desktop\\\\FsihingWPF\\\\FishingCalendarWPF''; Remove-Item -Recurse -Force obj,bin -ErrorAction SilentlyContinue; dotnet restore; dotnet build\")",
+      "Bash(taskkill:*)",
+      "Bash(powershell -Command \"Stop-Process -Name FishingCalendar -Force -ErrorAction SilentlyContinue\")"
     ]
   }
 }

@@ -221,7 +221,20 @@ public partial class MainViewModel : ObservableObject
             await _dataService.LoadDataAsync();
             await _settingsService.LoadSettingsAsync();
             await _diaryService.LoadEntriesAsync();
-            await _weatherService.GetForecastAsync();
+
+            // Apply saved weather settings
+            var settings = _settingsService.Settings;
+            _weatherService.SetRefreshInterval(settings.WeatherRefreshHours);
+            var savedCity = _weatherService.GetAvailableCities()
+                .FirstOrDefault(c => c.Name == settings.SelectedCity);
+            if (savedCity != null)
+            {
+                await _weatherService.SetCityAsync(savedCity);
+            }
+            else
+            {
+                await _weatherService.GetForecastAsync();
+            }
 
             // Load fish types for diary editor
             _allFishTypes = _fishSpeciesService.GetAllSpecies()

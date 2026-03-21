@@ -1,3 +1,5 @@
+using FishingCalendar.Models;
+
 namespace FishingCalendar.Services.Interfaces;
 
 /// <summary>
@@ -30,4 +32,29 @@ public interface IWeatherService
     /// Vraća prognozu za određeni datum ako postoji.
     /// </summary>
     DailyWeather? GetWeatherForDate(DateTime date);
+
+    /// <summary>
+    /// Postavlja grad za prognozu i osvežava podatke.
+    /// </summary>
+    Task SetCityAsync(CityInfo city);
+
+    /// <summary>
+    /// Postavlja interval osvežavanja u satima.
+    /// </summary>
+    void SetRefreshInterval(int hours);
+
+    /// <summary>
+    /// Vraća listu svih dostupnih gradova.
+    /// </summary>
+    List<CityInfo> GetAvailableCities();
+
+    /// <summary>
+    /// Vraća trenutno izabrani grad.
+    /// </summary>
+    string GetCurrentCity();
+
+    /// <summary>
+    /// Forsira osvežavanje prognoze.
+    /// </summary>
+    Task RefreshForecastAsync();
 }

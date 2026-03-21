@@ -169,6 +169,85 @@
                 </StackPanel>
             </ui:CardExpander>
 
+            <!-- Weather Settings Section -->
+            <ui:CardExpander
+                Header="Vremenska prognoza"
+                Icon="{ui:SymbolIcon WeatherSunny24}"
+                IsExpanded="True"
+                Margin="0,0,0,12">
+                <StackPanel Margin="8">
+                    <!-- City Selection -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="Grad za prognozu" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBlock
+                            Text="Izaberite grad za prikaz vremenske prognoze"
+                            Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                            FontSize="12"
+                            Margin="0,0,0,8" />
+
+                        <!-- Filter TextBox -->
+                        <ui:TextBox
+                            PlaceholderText="Pretraži grad..."
+                            Text="{Binding CityFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            Margin="0,0,0,8"
+                            Icon="{ui:SymbolIcon Search24}" />
+
+                        <!-- City ListBox -->
+                        <Border
+                            BorderBrush="{ui:ThemeResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            MaxHeight="200">
+                            <ListBox
+                                ItemsSource="{Binding FilteredCities}"
+                                SelectedItem="{Binding SelectedCity, Mode=TwoWay}"
+                                DisplayMemberPath="Name"
+                                Background="Transparent"
+                                BorderThickness="0" />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Refresh Interval -->
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="200" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Interval osvežavanja" FontWeight="SemiBold" />
+                            <TextBlock
+                                Text="Koliko često se osvežavaju podaci o prognozi"
+                                Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                                FontSize="12" />
+                        </StackPanel>
+
+                        <ComboBox
+                            Grid.Column="1"
+                            SelectedIndex="{Binding WeatherRefreshHoursIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="Svaka 3 sata" />
+                            <ComboBoxItem Content="Svakih 6 sati" />
+                            <ComboBoxItem Content="Svakih 9 sati" />
+                            <ComboBoxItem Content="Svakih 12 sati" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Border
+                        Background="{ui:ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                        CornerRadius="4"
+                        Padding="12"
+                        Margin="0,16,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Cloud24" Margin="0,0,8,0" />
+                            <TextBlock FontSize="12">
+                                <Run Text="Prognoza za: " />
+                                <Run Text="{Binding SelectedCity.Name, FallbackValue='Novi Sad'}" FontWeight="SemiBold" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ui:CardExpander>
+
             <!-- Fish Selection Section -->
             <ui:CardExpander
                 Header="Omiljene ribe"

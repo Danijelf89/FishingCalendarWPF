@@ -14,6 +14,31 @@ public class UserSettings
     public TimeSpan NotificationTime { get; set; } = new TimeSpan(18, 0, 0); // Podrazumevano 18:00
 
     public bool IsDarkTheme { get; set; } = true;
+
+    // Weather settings
+    public string SelectedCity { get; set; } = "Novi Sad";
+    public int WeatherRefreshHours { get; set; } = 6; // Default: refresh every 6 hours
+}
+
+/// <summary>
+/// Predstavlja grad sa koordinatama za vremensku prognozu.
+/// </summary>
+public class CityInfo
+{
+    public string Name { get; set; } = string.Empty;
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+
+    public CityInfo() { }
+
+    public CityInfo(string name, double latitude, double longitude)
+    {
+        Name = name;
+        Latitude = latitude;
+        Longitude = longitude;
+    }
+
+    public override string ToString() => Name;
 }
 
 /// <summary>

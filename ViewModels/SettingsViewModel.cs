@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FishingCalendar.Models;
 using FishingCalendar.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 using Wpf.Ui.Appearance;
@@ -15,6 +16,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly ILogger<SettingsViewModel> _logger;
     private readonly ISettingsService _settingsService;
     private readonly IFishSpeciesService _fishSpeciesService;
+    private readonly IWeatherService _weatherService;
     private bool _isInitializing;
 
     [ObservableProperty]
@@ -35,14 +37,32 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _isDarkTheme = true;
 
+    // Weather settings
+    [ObservableProperty]
+    private ObservableCollection<CityInfo> _availableCities = [];
+
+    [ObservableProperty]
+    private ObservableCollection<CityInfo> _filteredCities = [];
+
+    [ObservableProperty]
+    private CityInfo? _selectedCity;
+
+    [ObservableProperty]
+    private string _cityFilter = string.Empty;
+
+    [ObservableProperty]
+    private int _weatherRefreshHoursIndex = 1; // Index: 0=3h, 1=6h, 2=9h, 3=12h
+
     public SettingsViewModel(
         ILogger<SettingsViewModel> logger,
         ISettingsService settingsService,
-        IFishSpeciesService fishSpeciesService)
+        IFishSpeciesService fishSpeciesService,
+        IWeatherService weatherService)
     {
         _logger = logger;
         _settingsService = settingsService;
         _fishSpeciesService = fishSpeciesService;
+        _weatherService = weatherService;
     }
 
     partial void OnNotificationsEnabledChanged(bool value)
@@ -78,6 +98,75 @@ public partial class SettingsViewModel : ObservableObject
         }
     }
 
+    partial void OnSelectedCityChanged(CityInfo? value)
+    {
+        if (!_isInitializing && value != null)
+        {
+            // Clear filter when city is selected
+            if (!string.IsNullOrEmpty(CityFilter))
+            {
+                _isInitializing = true;
+                CityFilter = string.Empty;
+                FilterCities();
+                _isInitializing = false;
+            }
+            _ = SaveWeatherSettingsAsync();
+        }
+    }
+
+    partial void OnWeatherRefreshHoursIndexChanged(int value)
+    {
+        if (!_isInitializing)
+        {
+            _ = SaveWeatherSettingsAsync();
+        }
+    }
+
+    partial void OnCityFilterChanged(string value)
+    {
+        FilterCities();
+    }
+
+    private void FilterCities()
+    {
+        var currentSelection = SelectedCity;
+        FilteredCities.Clear();
+        var filter = CityFilter?.ToLowerInvariant() ?? string.Empty;
+
+        var filtered = string.IsNullOrWhiteSpace(filter)
+            ? AvailableCities
+            : AvailableCities.Where(c => c.Name.ToLowerInvariant().Contains(filter));
+
+        foreach (var city in filtered)
+        {
+            FilteredCities.Add(city);
+        }
+
+        // Restore selection if it's still in the filtered list
+        if (currentSelection != null && FilteredCities.Contains(currentSelection))
+        {
+            SelectedCity = currentSelection;
+        }
+    }
+
+    private int GetRefreshHours() => WeatherRefreshHoursIndex switch
+    {
+        0 => 3,
+        1 => 6,
+        2 => 9,
+        3 => 12,
+        _ => 6
+    };
+
+    private int GetRefreshHoursIndex(int hours) => hours switch
+    {
+        3 => 0,
+        6 => 1,
+        9 => 2,
+        12 => 3,
+        _ => 1
+    };
+
     [RelayCommand]
     private async Task LoadSettingsAsync()
     {
@@ -99,6 +188,28 @@ public partial class SettingsViewModel : ObservableObject
 
             // Učitaj temu
             IsDarkTheme = settings.IsDarkTheme;
+
+            // Učitaj podešavanja za vremensku prognozu
+            AvailableCities.Clear();
+            foreach (var c in _weatherService.GetAvailableCities())
+            {
+                AvailableCities.Add(c);
+            }
+            FilterCities();
+
+            WeatherRefreshHoursIndex = GetRefreshHoursIndex(settings.WeatherRefreshHours);
+            _weatherService.SetRefreshInterval(settings.WeatherRefreshHours);
+
+            var selectedCityName = settings.SelectedCity;
+            var selectedCity = AvailableCities.FirstOrDefault(c => c.Name == selectedCityName)
+                ?? AvailableCities.FirstOrDefault(c => c.Name == "Novi Sad");
+            SelectedCity = selectedCity;
+
+            // Apply saved city to weather service
+            if (selectedCity != null)
+            {
+                await _weatherService.SetCityAsync(selectedCity);
+            }
 
             // Učitaj listu riba iz FishSpeciesService (sve lovljive vrste)
             var allFish = _fishSpeciesService.GetAllSpecies()
@@ -163,6 +274,24 @@ public partial class SettingsViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger.LogError(ex, "Greška pri čuvanju teme");
+        }
+    }
+
+    private async Task SaveWeatherSettingsAsync()
+    {
+        try
+        {
+            if (SelectedCity == null) return;
+
+            var refreshHours = GetRefreshHours();
+            await _settingsService.UpdateWeatherSettingsAsync(SelectedCity.Name, refreshHours);
+            _weatherService.SetRefreshInterval(refreshHours);
+            await _weatherService.SetCityAsync(SelectedCity);
+            _logger.LogInformation("Podešavanja vremenske prognoze sačuvana: {City}, {Hours}h", SelectedCity.Name, refreshHours);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Greška pri čuvanju podešavanja vremenske prognoze");
         }
     }
 

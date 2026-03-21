@@ -16,6 +16,7 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:FishingStatusToBrushConverter x:Key="FishingStatusToBrush" />
         <converters:FilterToAppearanceConverter x:Key="FilterToAppearance" />
+        <converters:WeatherIconToColorConverter x:Key="WeatherIconToColor" />
     </Page.Resources>
 
     <Grid Margin="24">
@@ -143,9 +144,9 @@
                 Visibility="{Binding IsDayDialogOpen, Converter={StaticResource BoolToVisibility}}"
                 MouseDown="OnOverlayClick">
                 <ui:Card
-                    MaxWidth="550"
+                    MaxWidth="500"
                     MaxHeight="600"
-                    Padding="24"
+                    Padding="0"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     MouseDown="OnDialogClick">
@@ -157,24 +158,61 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- Header -->
-                        <Grid Grid.Row="0" Margin="0,0,0,16">
-                            <TextBlock
-                                Text="{Binding SelectedDay.Date, StringFormat='d. MMMM yyyy.'}"
-                                FontSize="20"
-                                FontWeight="SemiBold"
-                                VerticalAlignment="Center" />
-                            <ui:Button
-                                Icon="{ui:SymbolIcon Dismiss24}"
-                                Command="{Binding CloseDayDialogCommand}"
-                                Appearance="Secondary"
-                                HorizontalAlignment="Right" />
-                        </Grid>
+                        <!-- Header with gradient -->
+                        <Border Grid.Row="0" CornerRadius="4,4,0,0" Padding="20,16">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#11998e" Offset="0"/>
+                                    <GradientStop Color="#38ef7d" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Text="🐟"
+                                    FontFamily="Segoe UI Emoji"
+                                    FontSize="32"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,12,0" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="{Binding SelectedDay.Date, StringFormat='d. MMMM yyyy.'}"
+                                        FontSize="18"
+                                        FontWeight="SemiBold"
+                                        Foreground="White" />
+                                    <TextBlock
+                                        Text="Status riba za ovaj dan"
+                                        FontSize="12"
+                                        Foreground="#E0E0E0" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="2"
+                                    Content="✕"
+                                    Command="{Binding CloseDayDialogCommand}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="White"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Padding="8,4"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Top"
+                                    Margin="0,-4,-8,0" />
+                            </Grid>
+                        </Border>
 
                         <!-- Filter tabs -->
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="16,16,16,8">
                             <ui:Button
-                                Content="Sve"
+                                Content="📋 Sve"
                                 Command="{Binding SetDialogFilterCommand}"
                                 CommandParameter="0"
                                 Appearance="{Binding DialogFilterIndex, Converter={StaticResource FilterToAppearance}, ConverterParameter=0}"
@@ -185,7 +223,7 @@
                                 Appearance="{Binding DialogFilterIndex, Converter={StaticResource FilterToAppearance}, ConverterParameter=1}"
                                 Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="10" Height="10" Fill="#4CAF50" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="✅" FontFamily="Segoe UI Emoji" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Dozvoljeno" VerticalAlignment="Center" />
                                 </StackPanel>
                             </ui:Button>
@@ -194,7 +232,7 @@
                                 CommandParameter="2"
                                 Appearance="{Binding DialogFilterIndex, Converter={StaticResource FilterToAppearance}, ConverterParameter=2}">
                                 <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="10" Height="10" Fill="#FFC107" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="⚠️" FontFamily="Segoe UI Emoji" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Lovostaj" VerticalAlignment="Center" />
                                 </StackPanel>
                             </ui:Button>
@@ -204,11 +242,16 @@
                         <ScrollViewer
                             Grid.Row="2"
                             VerticalScrollBarVisibility="Auto"
-                            MaxHeight="350">
+                            MaxHeight="350"
+                            Margin="16,0,16,0">
                             <ItemsControl ItemsSource="{Binding FilteredDialogFish}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <ui:Card Margin="0,0,0,8" Padding="12,8">
+                                        <Border
+                                            Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
+                                            CornerRadius="8"
+                                            Margin="0,0,0,6"
+                                            Padding="12,10">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
@@ -216,14 +259,27 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <!-- Status indicator -->
-                                                <Ellipse
+                                                <!-- Fish emoji based on status -->
+                                                <TextBlock
                                                     Grid.Column="0"
-                                                    Width="12"
-                                                    Height="12"
-                                                    Fill="{Binding Status, Converter={StaticResource FishingStatusToBrush}}"
+                                                    FontFamily="Segoe UI Emoji"
+                                                    FontSize="18"
                                                     Margin="0,0,10,0"
-                                                    VerticalAlignment="Center" />
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="🐟" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsClosedSeason}" Value="True">
+                                                                    <Setter Property="Text" Value="🚫" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsProtected}" Value="True">
+                                                                    <Setter Property="Text" Value="🛡️" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
 
                                                 <!-- Fish name -->
                                                 <TextBlock
@@ -235,11 +291,11 @@
                                                 <!-- Status label -->
                                                 <Border
                                                     Grid.Column="2"
-                                                    CornerRadius="4"
-                                                    Padding="8,2"
+                                                    CornerRadius="10"
+                                                    Padding="10,4"
                                                     Background="{Binding Status, Converter={StaticResource FishingStatusToBrush}}"
                                                     Visibility="{Binding IsAllowed, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
-                                                    <TextBlock FontSize="10" Foreground="White">
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="White">
                                                         <TextBlock.Style>
                                                             <Style TargetType="TextBlock">
                                                                 <Style.Triggers>
@@ -256,7 +312,7 @@
                                                     </TextBlock>
                                                 </Border>
                                             </Grid>
-                                        </ui:Card>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -265,16 +321,23 @@
                         <!-- Summary -->
                         <Border
                             Grid.Row="3"
-                            Background="{ui:ThemeResource ControlFillColorDefaultBrush}"
-                            CornerRadius="4"
-                            Padding="12"
-                            Margin="0,12,0,0"
+                            CornerRadius="12"
+                            Padding="16"
+                            Margin="16,8,16,16"
                             Visibility="{Binding SelectedDay.HasFish, Converter={StaticResource BoolToVisibility}}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Dozvoljeno: " Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Text="{Binding SelectedDay.AllowedCount}" FontWeight="SemiBold" Foreground="#4CAF50" />
-                                <TextBlock Text="  |  Lovostaj: " Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Text="{Binding SelectedDay.ClosedSeasonCount}" FontWeight="SemiBold" Foreground="#FFC107" />
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#1a1a2e" Offset="0"/>
+                                    <GradientStop Color="#16213e" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Text="✅" FontFamily="Segoe UI Emoji" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding SelectedDay.AllowedCount}" FontWeight="Bold" FontSize="16" Foreground="#4CAF50" VerticalAlignment="Center" />
+                                <TextBlock Text=" dozvoljeno" Foreground="#888" VerticalAlignment="Center" Margin="0,0,16,0" />
+                                <TextBlock Text="⚠️" FontFamily="Segoe UI Emoji" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding SelectedDay.ClosedSeasonCount}" FontWeight="Bold" FontSize="16" Foreground="#FFC107" VerticalAlignment="Center" />
+                                <TextBlock Text=" lovostaj" Foreground="#888" VerticalAlignment="Center" />
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -288,7 +351,7 @@
                 <ui:Card
                     Width="680"
                     MaxHeight="580"
-                    Padding="24"
+                    Padding="0"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                     <Grid>
@@ -298,31 +361,64 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- Editor header -->
-                        <Grid Grid.Row="0" Margin="0,0,0,16">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:SymbolIcon Symbol="Notebook24" FontSize="20" Margin="0,0,8,0" />
+                        <!-- Editor header with gradient -->
+                        <Border Grid.Row="0" CornerRadius="4,4,0,0" Padding="20,16">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#4568dc" Offset="0"/>
+                                    <GradientStop Color="#b06ab3" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
                                 <TextBlock
-                                    Text="Novi zapis u dnevnik"
-                                    FontSize="20"
-                                    FontWeight="SemiBold"
-                                    VerticalAlignment="Center" />
-                            </StackPanel>
-                            <ui:Button
-                                Icon="{ui:SymbolIcon Dismiss24}"
-                                Command="{Binding CancelDiaryEditorCommand}"
-                                Appearance="Secondary"
-                                HorizontalAlignment="Right" />
-                        </Grid>
+                                    Grid.Column="0"
+                                    Text="📓"
+                                    FontFamily="Segoe UI Emoji"
+                                    FontSize="32"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,12,0" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="Novi zapis u dnevnik"
+                                        FontSize="18"
+                                        FontWeight="SemiBold"
+                                        Foreground="White" />
+                                    <TextBlock
+                                        Text="{Binding DiaryDate, StringFormat='d. MMMM yyyy.'}"
+                                        FontSize="12"
+                                        Foreground="#E0E0E0" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="2"
+                                    Content="✕"
+                                    Command="{Binding CancelDiaryEditorCommand}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="White"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Padding="8,4"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Top"
+                                    Margin="0,-4,-8,0" />
+                            </Grid>
+                        </Border>
 
                         <!-- Scrollable content -->
-                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,16">
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="20,16,20,16">
                             <StackPanel>
-                                <!-- Input section: Title, Date, Notes, Add fish -->
+                                <!-- Input section: Title, Notes, Add fish -->
                                 <ui:Card Padding="16" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
@@ -334,33 +430,27 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Margin="0,0,0,4">
-                                        <Run Text="Naslov" FontWeight="SemiBold" />
-                                        <Run Text="*" Foreground="Red" />
-                                    </TextBlock>
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="✏️" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" />
+                                        <TextBlock Text="Naslov" FontWeight="SemiBold" />
+                                        <TextBlock Text=" *" Foreground="#E53935" />
+                                    </StackPanel>
                                     <ui:TextBox
                                         Grid.Row="1"
                                         Text="{Binding DiaryTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                         PlaceholderText="Unesite naslov zapisa..." />
                                 </Grid>
 
-                                <!-- Date display -->
-                                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-                                    <TextBlock Text="Datum:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                    <TextBlock
-                                        Text="{Binding DiaryDate, StringFormat='d. MMMM yyyy.'}"
-                                        FontSize="15"
-                                        Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
-                                        VerticalAlignment="Center" />
-                                </StackPanel>
-
                                 <!-- Notes with fixed height and scrollbar -->
-                                <Grid Grid.Row="2" Margin="0,0,0,12">
+                                <Grid Grid.Row="1" Margin="0,0,0,12">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="Beleške" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="📝" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" />
+                                        <TextBlock Text="Beleške" FontWeight="SemiBold" />
+                                    </StackPanel>
                                     <Border
                                         Grid.Row="1"
                                         BorderBrush="{ui:ThemeResource ControlStrokeColorDefaultBrush}"
@@ -379,13 +469,16 @@
                                 </Grid>
 
                                 <!-- Add fish section -->
-                                <Grid Grid.Row="3">
+                                <Grid Grid.Row="2">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Grid.Row="0" Text="Dodaj ulov" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                        <TextBlock Text="🐟" FontFamily="Segoe UI Emoji" FontSize="14" Margin="0,0,6,0" />
+                                        <TextBlock Text="Dodaj ulov" FontWeight="SemiBold" />
+                                    </StackPanel>
 
                                     <StackPanel Grid.Row="1">
                                         <Grid Margin="0,0,0,8">
@@ -515,17 +608,163 @@
                         </ScrollViewer>
 
                         <!-- Editor footer -->
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <ui:Button
-                                Content="Otkaži"
-                                Command="{Binding CancelDiaryEditorCommand}"
-                                Appearance="Secondary"
-                                Margin="0,0,8,0" />
-                            <ui:Button
-                                Content="Sačuvaj"
-                                Icon="{ui:SymbolIcon Save24}"
-                                Command="{Binding SaveDiaryEntryCommand}"
-                                Appearance="Primary" />
+                        <Border Grid.Row="2" Padding="20,12,20,16">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ui:Button
+                                    Command="{Binding CancelDiaryEditorCommand}"
+                                    Appearance="Secondary"
+                                    Margin="0,0,10,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="❌" FontFamily="Segoe UI Emoji" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Otkaži" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </ui:Button>
+                                <ui:Button
+                                    Command="{Binding SaveDiaryEntryCommand}"
+                                    Appearance="Primary">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="💾" FontFamily="Segoe UI Emoji" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Sačuvaj" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </ui:Button>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ui:Card>
+            </Border>
+
+            <!-- Weather details dialog -->
+            <Border
+                Background="#80000000"
+                Visibility="{Binding IsWeatherDialogOpen, Converter={StaticResource BoolToVisibility}}"
+                MouseDown="OnOverlayClick">
+                <ui:Card
+                    Width="320"
+                    Padding="0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MouseDown="OnDialogClick">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Header with gradient background -->
+                        <Border Grid.Row="0" CornerRadius="4,4,0,0" Padding="20,16">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#667eea" Offset="0"/>
+                                    <GradientStop Color="#764ba2" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock
+                                    Grid.Column="0"
+                                    Text="{Binding WeatherDay.WeatherIcon}"
+                                    FontFamily="Segoe UI Emoji"
+                                    FontSize="44"
+                                    FontWeight="Bold"
+                                    Foreground="{Binding WeatherDay.WeatherIcon, Converter={StaticResource WeatherIconToColor}}"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,16,0" />
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="{Binding WeatherDay.Date, StringFormat='d. MMMM'}"
+                                        FontSize="18"
+                                        FontWeight="SemiBold"
+                                        Foreground="White" />
+                                    <TextBlock
+                                        Text="{Binding WeatherDay.WeatherDescription}"
+                                        FontSize="13"
+                                        Foreground="#E0E0E0" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Column="2"
+                                    Content="✕"
+                                    Command="{Binding CloseWeatherDialogCommand}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Foreground="White"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Padding="8,4"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Top"
+                                    Margin="0,-4,-8,0" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Weather details -->
+                        <StackPanel Grid.Row="1" Margin="16">
+                            <!-- Temperature -->
+                            <Border Background="{ui:ThemeResource ControlFillColorDefaultBrush}" CornerRadius="12" Padding="20,16" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                        <TextBlock Text="🌡️" FontFamily="Segoe UI Emoji" FontSize="16" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                        <TextBlock Text="Max" FontSize="11" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock FontSize="26" FontWeight="Bold" Foreground="#E53935" HorizontalAlignment="Center">
+                                            <Run Text="{Binding WeatherDay.TemperatureMax, StringFormat='{}{0:F0}'}" /><Run Text="°" FontSize="18" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                        <TextBlock Text="🌡️" FontFamily="Segoe UI Emoji" FontSize="16" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                                        <TextBlock Text="Min" FontSize="11" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock FontSize="26" FontWeight="Bold" Foreground="#1E88E5" HorizontalAlignment="Center">
+                                            <Run Text="{Binding WeatherDay.TemperatureMin, StringFormat='{}{0:F0}'}" /><Run Text="°" FontSize="18" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Wind -->
+                            <Border Background="{ui:ThemeResource ControlFillColorDefaultBrush}" CornerRadius="12" Padding="20,14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="💨" FontFamily="Segoe UI Emoji" FontSize="24" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <TextBlock Grid.Column="1" Text="Vetar" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center">
+                                        <Run Text="{Binding WeatherDay.WindSpeed, StringFormat='{}{0:F0}'}" />
+                                        <Run Text="km/h" FontSize="12" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+
+                            <!-- Sunrise/Sunset -->
+                            <Border Background="{ui:ThemeResource ControlFillColorDefaultBrush}" CornerRadius="12" Padding="16,14">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                        <TextBlock Text="🌅" FontFamily="Segoe UI Emoji" FontSize="24" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Izlazak" FontSize="11" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,2" />
+                                        <TextBlock Text="{Binding WeatherDay.Sunrise}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="#FF9800" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                        <TextBlock Text="🌇" FontFamily="Segoe UI Emoji" FontSize="24" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Zalazak" FontSize="11" Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,2" />
+                                        <TextBlock Text="{Binding WeatherDay.Sunset}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="#7B1FA2" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                         </StackPanel>
                     </Grid>
                 </ui:Card>

@@ -236,3 +236,44 @@ public class FilterToAppearanceConverter : IValueConverter
         throw new NotImplementedException();
     }
 }
+
+/// <summary>
+/// Converts weather icon string to appropriate color.
+/// </summary>
+public class WeatherIconToColorConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is string icon && !string.IsNullOrEmpty(icon))
+        {
+            // Sunce
+            if (icon.StartsWith("☀")) return new SolidColorBrush(Color.FromRgb(255, 193, 7));
+            // Sunce sa oblakom
+            if (icon.StartsWith("🌤")) return new SolidColorBrush(Color.FromRgb(255, 213, 79));
+            // Oblačno
+            if (icon.StartsWith("⛅") || icon.StartsWith("☁")) return new SolidColorBrush(Color.FromRgb(176, 190, 197));
+            // Magla
+            if (icon.StartsWith("🌫")) return new SolidColorBrush(Color.FromRgb(144, 164, 174));
+            // Rosulja
+            if (icon.StartsWith("🌦")) return new SolidColorBrush(Color.FromRgb(79, 195, 247));
+            // Kiša
+            if (icon.StartsWith("🌧")) return new SolidColorBrush(Color.FromRgb(41, 182, 246));
+            // Sneg
+            if (icon.StartsWith("🌨")) return new SolidColorBrush(Color.FromRgb(129, 212, 250));
+            // Pahulja
+            if (icon.StartsWith("❄")) return new SolidColorBrush(Color.FromRgb(179, 229, 252));
+            // Oluja
+            if (icon.StartsWith("⛈")) return new SolidColorBrush(Color.FromRgb(84, 110, 122));
+            // Munja
+            if (icon.StartsWith("⚡")) return new SolidColorBrush(Color.FromRgb(255, 235, 59));
+            // Termometar
+            if (icon.StartsWith("🌡")) return new SolidColorBrush(Color.FromRgb(239, 83, 80));
+        }
+        return new SolidColorBrush(Color.FromRgb(158, 158, 158));
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotImplementedException();
+    }
+}

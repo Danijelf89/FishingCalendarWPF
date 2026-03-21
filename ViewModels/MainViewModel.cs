@@ -28,6 +28,7 @@ public partial class MainViewModel : ObservableObject
     private readonly ISettingsService _settingsService;
     private readonly IFishSpeciesService _fishSpeciesService;
     private readonly IDiaryService _diaryService;
+    private readonly IWeatherService _weatherService;
 
     private static readonly CultureInfo SerbianCulture = new("sr-Latn-RS");
 
@@ -60,6 +61,13 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private ObservableCollection<FishDayItem> _filteredDialogFish = [];
+
+    // Weather dialog
+    [ObservableProperty]
+    private bool _isWeatherDialogOpen;
+
+    [ObservableProperty]
+    private CalendarDayViewModel? _weatherDay;
 
     // Diary editor fields
     [ObservableProperty]
@@ -139,13 +147,15 @@ public partial class MainViewModel : ObservableObject
         IDataService dataService,
         ISettingsService settingsService,
         IFishSpeciesService fishSpeciesService,
-        IDiaryService diaryService)
+        IDiaryService diaryService,
+        IWeatherService weatherService)
     {
         _logger = logger;
         _dataService = dataService;
         _settingsService = settingsService;
         _fishSpeciesService = fishSpeciesService;
         _diaryService = diaryService;
+        _weatherService = weatherService;
 
         UpdateMonthDisplay();
     }
@@ -211,6 +221,7 @@ public partial class MainViewModel : ObservableObject
             await _dataService.LoadDataAsync();
             await _settingsService.LoadSettingsAsync();
             await _diaryService.LoadEntriesAsync();
+            await _weatherService.GetForecastAsync();
 
             // Load fish types for diary editor
             _allFishTypes = _fishSpeciesService.GetAllSpecies()
@@ -294,6 +305,22 @@ public partial class MainViewModel : ObservableObject
         {
             DialogFilterIndex = index;
         }
+    }
+
+    [RelayCommand]
+    private void ShowWeatherDetails(CalendarDayViewModel? day)
+    {
+        if (day == null || !day.HasWeather) return;
+
+        WeatherDay = day;
+        IsWeatherDialogOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseWeatherDialog()
+    {
+        IsWeatherDialogOpen = false;
+        WeatherDay = null;
     }
 
     // Diary commands
@@ -418,6 +445,21 @@ public partial class MainViewModel : ObservableObject
             var hasDiaryEntry = _diaryService.HasEntryForDate(date);
 
             var dayVm = new CalendarDayViewModel(date, fishItems, favorites, CurrentMonth, hasDiaryEntry);
+
+            // Add weather data if available
+            var weather = _weatherService.GetWeatherForDate(date);
+            if (weather != null)
+            {
+                dayVm.SetWeather(
+                    weather.Icon,
+                    weather.Description,
+                    weather.TemperatureMax,
+                    weather.TemperatureMin,
+                    weather.WindSpeedMax,
+                    weather.Sunrise,
+                    weather.Sunset);
+            }
+
             Days.Add(dayVm);
         }
 

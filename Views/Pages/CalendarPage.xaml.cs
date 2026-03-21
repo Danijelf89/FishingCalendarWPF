@@ -29,6 +29,7 @@ public partial class CalendarPage : Page
     private void OnOverlayClick(object sender, MouseButtonEventArgs e)
     {
         _viewModel.CloseDayDialogCommand.Execute(null);
+        _viewModel.CloseWeatherDialogCommand.Execute(null);
     }
 
     private void OnDialogClick(object sender, MouseButtonEventArgs e)

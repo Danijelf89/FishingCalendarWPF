@@ -10,7 +10,13 @@
       "Bash(cmd /c \"del \"\"%LocalAppData%\\\\FishingCalendar\\\\fishingdata.json\"\" 2>nul && echo Deleted cached data || echo No cached data or already deleted\")",
       "Bash(cmd /c \"dir \"\"%LocalAppData%\\\\FishingCalendar\"\" 2>&1\")",
       "Bash(start \"\" \"bin\\\\Debug\\\\net10.0-windows10.0.19041.0\\\\FishingCalendar.exe\")",
-      "Bash(dotnet add:*)"
+      "Bash(dotnet add:*)",
+      "Bash(curl:*)",
+      "Bash(copy:*)",
+      "Bash(cmd /c copy:*)",
+      "Bash(cmd /c \"rd /s /q obj\")",
+      "Bash(cmd /c \"rd /s /q bin\")",
+      "Bash(powershell -Command \"cd ''C:\\\\Users\\\\CD-LP000026\\\\Desktop\\\\FsihingWPF\\\\FishingCalendarWPF''; Remove-Item -Recurse -Force obj,bin -ErrorAction SilentlyContinue; dotnet restore; dotnet build\")"
     ]
   }
 }

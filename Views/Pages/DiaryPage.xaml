@@ -109,13 +109,6 @@
                                                 Text="{Binding FishSummary}"
                                                 Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
-                                        <TextBlock
-                                            Text="{Binding NotesPreview}"
-                                            TextWrapping="Wrap"
-                                            Foreground="{ui:ThemeResource TextFillColorTertiaryBrush}"
-                                            Margin="0,8,0,0"
-                                            MaxWidth="600"
-                                            HorizontalAlignment="Left" />
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

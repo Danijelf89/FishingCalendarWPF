@@ -7,7 +7,7 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:pages="clr-namespace:FishingCalendar.Views.Pages"
     mc:Ignorable="d"
-    Title="Ribolovni Kalendar"
+    Title="Idemo na pecanje"
     Width="1200"
     Height="800"
     MinWidth="900"
@@ -25,7 +25,7 @@
         <!-- Title Bar -->
         <ui:TitleBar
             Grid.Row="0"
-            Title="Ribolovni Kalendar"
+            Title="🐟 Idemo na pecanje"
             Icon="/Assets/wpfui-icon-256.png" />
 
         <!-- Navigation -->
@@ -47,6 +47,10 @@
                     Icon="{ui:SymbolIcon Notebook24}"
                     TargetPageType="{x:Type pages:DiaryPage}" />
                 <ui:NavigationViewItem
+                    Content="Vrste riba"
+                    Icon="{ui:SymbolIcon DocumentBulletList24}"
+                    TargetPageType="{x:Type pages:VrsteRibaPage}" />
+                <ui:NavigationViewItem
                     Content="Lovostaj"
                     Icon="{ui:SymbolIcon Book24}"
                     TargetPageType="{x:Type pages:LovostajPage}" />
@@ -62,7 +66,7 @@
                     Icon="{ui:SymbolIcon Info24}">
                     <ui:NavigationViewItem.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Header="Ribolovni Kalendar v1.0" IsEnabled="False" />
+                            <MenuItem Header="🐟 Idemo na pecanje v1.0" IsEnabled="False" />
                             <MenuItem Header="Podaci o lovostaju za Srbiju" IsEnabled="False" />
                         </ContextMenu>
                     </ui:NavigationViewItem.ContextMenu>

@@ -18,6 +18,7 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:BoolToFontWeightConverter x:Key="BoolToFontWeight" />
         <converters:CountToVisibilityConverter x:Key="CountToVisibility" />
+        <converters:WeatherIconToColorConverter x:Key="WeatherIconToColor" />
     </UserControl.Resources>
 
     <ui:Card
@@ -119,6 +120,34 @@
                     </Border>
                 </StackPanel>
             </Grid>
+
+            <!-- Weather icon and temperature (clickable) -->
+            <Button
+                Grid.Row="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="2"
+                Cursor="Hand"
+                Visibility="{Binding HasWeather, Converter={StaticResource BoolToVisibility}}"
+                Click="WeatherIcon_Click"
+                ToolTip="Klikni za detalje">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock
+                        Text="{Binding WeatherIcon}"
+                        FontFamily="Segoe UI Emoji"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="{Binding WeatherIcon, Converter={StaticResource WeatherIconToColor}}"
+                        HorizontalAlignment="Center" />
+                    <TextBlock
+                        Text="{Binding TemperatureDisplay}"
+                        FontSize="10"
+                        Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}"
+                        HorizontalAlignment="Center" />
+                </StackPanel>
+            </Button>
 
             <!-- Fish summary -->
             <StackPanel

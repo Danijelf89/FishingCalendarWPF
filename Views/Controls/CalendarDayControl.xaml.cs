@@ -41,6 +41,20 @@ public partial class CalendarDayControl : UserControl
         }
     }
 
+    private void WeatherIcon_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true; // Prevent triggering the card click
+
+        if (DataContext is CalendarDayViewModel dayVm)
+        {
+            var page = FindParent<Page>(this);
+            if (page?.DataContext is MainViewModel mainVm)
+            {
+                mainVm.ShowWeatherDetailsCommand.Execute(dayVm);
+            }
+        }
+    }
+
     private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
     {
         var parent = System.Windows.Media.VisualTreeHelper.GetParent(child);

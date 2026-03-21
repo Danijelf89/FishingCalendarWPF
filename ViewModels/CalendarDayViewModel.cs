@@ -47,6 +47,34 @@ public partial class CalendarDayViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasDiaryEntry;
 
+    // Weather properties
+    [ObservableProperty]
+    private bool _hasWeather;
+
+    [ObservableProperty]
+    private string _weatherIcon = string.Empty;
+
+    [ObservableProperty]
+    private string _weatherDescription = string.Empty;
+
+    [ObservableProperty]
+    private string _temperatureDisplay = string.Empty;
+
+    [ObservableProperty]
+    private double _temperatureMax;
+
+    [ObservableProperty]
+    private double _temperatureMin;
+
+    [ObservableProperty]
+    private double _windSpeed;
+
+    [ObservableProperty]
+    private string _sunrise = string.Empty;
+
+    [ObservableProperty]
+    private string _sunset = string.Empty;
+
     public List<string> Fish => FishItems.Select(f => f.Name).ToList();
 
     public CalendarDayViewModel(
@@ -85,6 +113,22 @@ public partial class CalendarDayViewModel : ObservableObject
             2 => $"{allowedFish[0].Name}, {allowedFish[1].Name}",
             _ => $"{allowedFish[0].Name} +{allowedFish.Count - 1}"
         };
+    }
+
+    /// <summary>
+    /// Postavlja podatke o vremenskoj prognozi.
+    /// </summary>
+    public void SetWeather(string icon, string description, double tempMax, double tempMin, double windSpeed, string sunrise, string sunset)
+    {
+        HasWeather = true;
+        WeatherIcon = icon;
+        WeatherDescription = description;
+        TemperatureMax = tempMax;
+        TemperatureMin = tempMin;
+        TemperatureDisplay = $"{tempMax:F0}°/{tempMin:F0}°";
+        WindSpeed = windSpeed;
+        Sunrise = sunrise;
+        Sunset = sunset;
     }
 }
 

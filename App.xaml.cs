@@ -48,6 +48,7 @@ public partial class App
             services.AddSingleton<IFishSpeciesService, FishSpeciesService>();
             services.AddSingleton<IDiaryService, DiaryService>();
             services.AddHttpClient<IWebScraperService, WebScraperService>();
+            services.AddHttpClient<IWeatherService, WeatherService>();
 
             // Background Service
             services.AddHostedService<NotificationBackgroundService>();
@@ -64,6 +65,7 @@ public partial class App
             services.AddTransient<SettingsPage>();
             services.AddTransient<LovostajPage>();
             services.AddTransient<DiaryPage>();
+            services.AddTransient<VrsteRibaPage>();
         })
         .Build();
 

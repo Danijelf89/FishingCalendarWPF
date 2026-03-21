@@ -1,0 +1,50 @@
+<Page
+    x:Class="FishingCalendar.Views.Pages.VrsteRibaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    mc:Ignorable="d"
+    Title="Vrste riba">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <TextBlock
+                Text="🐟"
+                FontFamily="Segoe UI Emoji"
+                FontSize="32"
+                VerticalAlignment="Center"
+                Margin="0,0,12,0" />
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock
+                    Text="Vrste riba"
+                    FontSize="28"
+                    FontWeight="SemiBold" />
+                <TextBlock
+                    Text="Pregled slatkovodnih riba u Srbiji"
+                    FontSize="14"
+                    Foreground="{ui:ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Image container with scroll -->
+        <ScrollViewer
+            Grid.Row="1"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Auto">
+            <ui:Card Padding="16">
+                <Image
+                    Source="/Ribe.jpg"
+                    Stretch="Uniform"
+                    RenderOptions.BitmapScalingMode="HighQuality" />
+            </ui:Card>
+        </ScrollViewer>
+    </Grid>
+</Page>
